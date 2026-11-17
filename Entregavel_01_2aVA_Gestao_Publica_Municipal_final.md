@@ -261,6 +261,16 @@ CREATE TABLE DESPESA (
 );
 ```
 
+### 5.1 Script de extração, transformação e carga de dados
+
+Foi desenvolvido um script de migração em Python, utilizando as bibliotecas Pandas e SQLAlchemy, com o objetivo de extrair registros da base TomeConta no SQL Server, tratá-los e carregá-los no PostgreSQL. O recorte previsto no script contempla licitações, contratos e despesas a partir de 2018; o cadastro de municípios e de unidades gestoras não utiliza o mesmo filtro de exercício.
+
+O processo proposto contempla as seis tabelas do modelo relacional: `municipio`, `unidade_gestora`, `licitacao`, `fornecedor`, `contrato` e `despesa`. Entre os tratamentos programados estão a remoção de duplicidades por identificador, a limpeza de caracteres de CPF/CNPJ, o preenchimento de nomes ausentes, a seleção de registros com referências existentes e a carga de despesas em lotes.
+
+A implementação do script ainda requer ajustes antes de sua execução no esquema SQL apresentado: o banco de destino informado na conexão é diferente do banco criado para o projeto, os identificadores de fornecedor e despesa são tratados como texto no processo de carga e como `INTEGER` nas tabelas, e a associação de despesas a contratos é mantida nula por ausência de vínculo direto na fonte utilizada. Também precisam ser conferidos os nomes e tipos dos campos de origem, a correspondência entre unidade gestora e município, e o tratamento de documentos pessoais incompletos ou mascarados. Por isso, a existência do código não comprova, isoladamente, que a migração tenha sido concluída.
+
+O script deve ser armazenado separadamente no repositório, sem credenciais de acesso gravadas no código. A confirmação da importação depende de testes de execução e de contagens de registros no PostgreSQL.
+
 ## 6. Nome e localização do dump do banco de dados
 
-A geração do dump do banco de dados está apresentando problemas, e os arquivos originais utilizados na importação também apresentam dificuldades de tratamento e compatibilidade. Apesar disso, as seis tabelas do banco `gestao_publica_municipal` foram criadas com sucesso no PostgreSQL. Até o momento, não foi possível concluir a importação e disponibilizar o dump do banco populado.
+As seis tabelas do banco `gestao_publica_municipal` foram criadas com sucesso no PostgreSQL. Entretanto, a importação dos dados reais ainda não foi confirmada como concluída: há dificuldades de compatibilidade entre o script de migração, os identificadores e os arquivos originais do TCE-PE. Assim, o dump do banco populado permanece pendente de geração e disponibilização no repositório. O nome e a localização do arquivo `.sql` deverão ser registrados nesta seção após sua efetiva criação.
