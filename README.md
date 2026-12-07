@@ -73,7 +73,16 @@ O modelo contém seis PKs e oito FKs. O DER e o dicionário atualizados estão e
 
 ## Segurança, ética e repositório
 
-`ExtrairDados.py` e `MigraDados.py` são **protótipos históricos**, não a carga municipal final; foram removidas as senhas de texto simples nesta versão. **A equipe ainda deve revogar senhas antigas e revisar o histórico dos commits antes de tornar o GitHub público.** Veja [`docs/SEGURANCA_ANTES_DE_PUBLICAR.md`](docs/SEGURANCA_ANTES_DE_PUBLICAR.md).
+Os arquivos `ExtrairDados.py` e `MigraDados.py` são protótipos históricos e não representam a carga municipal final. As senhas em texto simples foram removidas das versões atuais.
 
-**Equipe:** nomes e responsabilidades devem ser confirmados com os cinco integrantes, pois os documentos históricos do repositório apresentam divergências.  
+Antes de tornar o repositório público, é necessário substituir as credenciais antigas e revisar o histórico de commits. Consulte o [guia de segurança](docs/SEGURANCA_ANTES_DE_PUBLICAR.md).
+
+### Equipe
+
+- Mateus Gustavo
+- Emilly
+- João Carlos
+- Jhonnata
+- Wellington
+
 **Professor:** Hidelberg O. Albuquerque.
