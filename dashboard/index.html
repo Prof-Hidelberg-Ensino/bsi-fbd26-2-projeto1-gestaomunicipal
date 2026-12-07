@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Dashboard analítico final — Gestão Pública Municipal, 2018–2024 (TCE-PE)</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Lucide Icons CDN -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0b132b',
+              800: '#1c2541',
+              700: '#273459',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Custom scrollbar for clean GovTech feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+<!-- Mobile Top Bar -->
+<header class="lg:hidden sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-sm">
+<i class="w-4 h-4 text-white" data-lucide="database"></i>
+</div>
+<div>
+<p class="text-sm font-bold leading-tight">Gastos Públicos • TCE-PE</p>
+<p class="text-[11px] text-slate-400 font-mono">gestao_publica_municipal</p>
+</div>
+</div>
+<button aria-label="Abrir menu" class="p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition" id="mobile-menu-btn">
+<i class="w-5 h-5" data-lucide="menu"></i>
+</button>
+</header>
+<!-- Mobile Sidebar Backdrop -->
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden lg:hidden" id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+<div class="flex min-h-screen">
+<!-- Sidebar Navigation -->
+<aside class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-slate-900 text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl lg:shadow-none" id="sidebar">
+<div>
+<!-- Brand Header -->
+<div class="p-6 border-b border-slate-800 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-900/40">
+<i class="w-5 h-5 text-white" data-lucide="landmark"></i>
+</div>
+<div>
+<h1 class="text-sm font-bold text-white tracking-tight leading-snug">TCE-PE Analytics</h1>
+<span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-mono mt-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                gestao_publica_municipal
+              </span>
+</div>
+</div>
+<button class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" onclick="toggleSidebar(false)">
+<i class="w-5 h-5" data-lucide="x"></i>
+</button>
+</div>
+<!-- Navigation Menu -->
+<nav aria-label="Navegação Principal" class="p-4 space-y-1.5">
+<p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Documentação do Projeto</p>
+<button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left" data-tab="overview" onclick="switchTab('overview')">
+<i class="w-4 h-4 shrink-0" data-lucide="layout-dashboard"></i>
+<span>Visão Geral</span>
+</button>
+<button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left" data-tab="analysis" onclick="switchTab('analysis')">
+<i class="w-4 h-4 shrink-0" data-lucide="bar-chart-big"></i>
+<span>Análises comparativas</span>
+</button>
+<button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left" data-tab="timeline" onclick="switchTab('timeline')">
+<i class="w-4 h-4 shrink-0" data-lucide="git-commit-horizontal"></i>
+<span>Linha do Tempo (1–7)</span>
+</button>
+<button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left" data-tab="architecture" onclick="switchTab('architecture')">
+<i class="w-4 h-4 shrink-0" data-lucide="layers"></i>
+<span>Arquitetura &amp; Dados</span>
+</button>
+<button class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-left" data-tab="etl" onclick="switchTab('etl')">
+<i class="w-4 h-4 shrink-0" data-lucide="workflow"></i>
+<span>Pipeline ETL &amp; Limitações</span>
+</button>
+</nav>
+</div>
+<!-- Technical Metadata Footer -->
+<div class="p-4 m-4 rounded-xl bg-slate-800/70 border border-slate-700/60 space-y-2.5">
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-400">Fonte</span>
+<span class="text-slate-200 font-medium">Portal TCE-PE</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-400">SGBD</span>
+<span class="text-slate-200 font-medium">PostgreSQL / pgAdmin</span>
+</div>
+<div class="flex items-center justify-between text-xs">
+<span class="text-slate-400">Período despesas</span>
+<span class="text-slate-200 font-medium">2018 – 2024</span>
+</div>
+<div class="pt-2 border-t border-slate-700/60 flex items-center gap-2 text-[11px] text-slate-400">
+<i class="w-3.5 h-3.5 text-emerald-400 shrink-0" data-lucide="file-check-2"></i>
+<span>7 etapas documentadas</span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+<!-- ========================================================= -->
+<!-- VIEW 1: VISÃO GERAL (RESUMO EXECUTIVO)                    -->
+<!-- ========================================================= -->
+<section class="tab-view space-y-6 fade-in" id="view-overview">
+<!-- Executive Header -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+<div class="space-y-2 max-w-3xl">
+<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+<i class="w-3.5 h-3.5" data-lucide="bar-chart-3"></i>
+                Resumo Executivo do Projeto
+              </div>
+<h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-tight">
+                Análise comparativa dos pagamentos e procedimentos de contratação municipais
+              </h2>
+<p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Comparação exploratória de cinco municípios pernambucanos (2018–2024), com foco nos favorecidos identificados nas despesas, na recorrência contratual e nas funções orçamentárias. Os resultados não avaliam irregularidades.
+              </p>
+</div>
+<div class="flex flex-wrap gap-2 shrink-0">
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
+<i class="w-3.5 h-3.5 text-slate-500" data-lucide="globe"></i>
+                Dados Abertos TCE-PE
+              </span>
+<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200 font-mono">
+<i class="w-3.5 h-3.5 text-blue-600" data-lucide="database"></i>
+                PostgreSQL • pgAdmin
+              </span>
+</div>
+</div>
+</div>
+<!-- 5 KPI Cards (Resultados Conferidos no PostgreSQL) -->
+<div>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+<h3 class="text-sm font-semibold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+<i class="w-4 h-4 text-slate-400" data-lucide="hard-drive-upload"></i>
+              Resultados Conferidos no PostgreSQL
+            </h3>
+<span class="text-xs text-slate-500 flex items-center gap-1.5">
+<i class="w-3.5 h-3.5 text-amber-500" data-lucide="info"></i>
+              6 tabelas definitivas verificadas no PostgreSQL
+            </span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+<!-- KPI 1 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Municípios</span>
+<div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+<i class="w-4 h-4" data-lucide="map-pin"></i>
+</div>
+</div>
+<p class="text-2xl font-extrabold text-slate-900 tabular-nums">185</p>
+<p class="text-xs text-slate-500 mt-1">Total na base carregada</p>
+</div>
+<!-- KPI 2 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Unid. Gestoras</span>
+<div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+<i class="w-4 h-4" data-lucide="building-2"></i>
+</div>
+</div>
+<p class="text-2xl font-extrabold text-slate-900 tabular-nums">1.496</p>
+<p class="text-xs text-slate-500 mt-1">Órgãos responsáveis</p>
+</div>
+<!-- KPI 3 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Fornecedores</span>
+<div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+<i class="w-4 h-4" data-lucide="users"></i>
+</div>
+</div>
+<p class="text-2xl font-extrabold text-slate-900 tabular-nums">97.374</p>
+<p class="text-xs text-slate-500 mt-1">Total na base carregada</p>
+</div><div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Contratos</span>
+<div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+<i class="w-4 h-4" data-lucide="file-signature"></i>
+</div>
+</div>
+<p class="text-2xl font-extrabold text-slate-900 tabular-nums">162.362</p>
+<p class="text-xs text-slate-500 mt-1">Contratos públicos</p>
+</div>
+<!-- KPI 4 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Licitações</span>
+<div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+<i class="w-4 h-4" data-lucide="gavel"></i>
+</div>
+</div>
+<p class="text-2xl font-extrabold text-slate-900 tabular-nums">173.440</p>
+<p class="text-xs text-slate-500 mt-1">Processos licitatórios</p>
+</div>
+<!-- KPI 5 -->
+<div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl border border-slate-700 p-5 shadow-sm text-white">
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-semibold text-slate-300 uppercase tracking-wide">Despesas</span>
+<div class="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+<i class="w-4 h-4" data-lucide="receipt"></i>
+</div>
+</div>
+<p class="text-2xl font-extrabold text-white tabular-nums">8.854.384</p>
+<p class="text-xs text-emerald-300 mt-1">Maior volume da base</p>
+</div>
+</div>
+<!-- Transparency Note -->
+<div class="mt-3 flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-amber-50/80 border border-amber-200/70 text-xs text-amber-900">
+<i class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" data-lucide="shield-alert"></i>
+<span>
+<strong>Nota de transparência:</strong>Contagens verificadas em consultas ao PostgreSQL pela equipe (05/12/2026). Despesas: 2018–2024. Licitações e contratos cadastrados incluem 2025; para comparações use filtros SQL de período. Este HTML é uma visualização estática, não uma conexão ao PostgreSQL em tempo real.</span>
+</div>
+</div>
+<!-- Chart + 3 Key Questions Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Volume Chart Card -->
+<div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs flex flex-col">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+<div>
+<h3 class="text-base font-bold text-slate-900">Volume de Registros por Tabela</h3>
+<p class="text-xs text-slate-500 mt-0.5">Comparação de ordem de grandeza entre as 6 tabelas implementadas</p>
+</div>
+<div class="inline-flex rounded-xl bg-slate-100 p-1 self-start">
+<button class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition" id="btn-scale-log" onclick="updateChartScale('logarithmic')">
+                  Escala Logarítmica
+                </button>
+<button class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition" id="btn-scale-lin" onclick="updateChartScale('linear')">
+                  Escala Linear
+                </button>
+</div>
+</div>
+<div class="relative flex-1 min-h-[280px] w-full">
+<canvas id="volumeChart"></canvas>
+</div>
+</div>
+<!-- 3 Key Questions -->
+<div class="lg:col-span-5 space-y-4">
+<div class="flex items-center justify-between">
+<h3 class="text-base font-bold text-slate-900">As 3 Perguntas do Projeto</h3>
+<span class="text-xs font-medium text-slate-500">Etapa 2 — Requisitos</span>
+</div>
+<!-- Question 1 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0 border border-blue-100">
+                  01
+                </div>
+<div>
+<h4 class="text-sm font-bold text-slate-900">Concentração de gastos</h4>
+<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                    Qual a proporção dos valores empenhados e pagos concentrada nos <strong>cinco maiores fornecedores</strong>? <span class="block mt-1 text-amber-800">Resultado disponível para favorecidos identificados, não apenas empresas.</span>
+                  </p>
+</div>
+</div>
+</div>
+<!-- Question 2 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-sm flex items-center justify-center shrink-0 border border-emerald-100">
+                  02
+                </div>
+<div>
+<h4 class="text-sm font-bold text-slate-900">Modalidades de contratação</h4>
+<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                    Existe relação entre os <strong>procedimentos de contratação</strong> e a recorrência dos mesmos fornecedores?
+                  </p>
+</div>
+</div>
+</div>
+<!-- Question 3 -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:border-blue-300 transition">
+<div class="flex items-start gap-3.5">
+<div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 font-bold text-sm flex items-center justify-center shrink-0 border border-amber-100">
+                  03
+                </div>
+<div>
+<h4 class="text-sm font-bold text-slate-900">Diversidade de fornecedores</h4>
+<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                    Quais setores, como <strong>Saúde, Educação e Obras</strong>, apresentam maior diversidade ou concentração de fornecedores? <span class="block mt-1 text-amber-800">Na análise, comparamos funções orçamentárias; “Obras” exige definição específica.</span>
+                  </p>
+</div>
+</div>
+</div>
+<div class="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900"><strong>Resultados analíticos disponíveis:</strong> os três CSVs reais das perguntas 1–3 foram exportados do PostgreSQL e incorporados em <strong>Análises comparativas</strong>. O painel usa o recorte de cinco municípios, com ressalvas sobre fornecedores não identificados, folhas de pagamento e classificações de função sem padronização. Não há métricas simuladas.</div></div>
+</div>
+<section aria-label="Cobertura e evolução de despesas" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+<div class="mb-4">
+<h3 class="text-base font-bold text-slate-900">Despesas por ano (2018–2024)</h3>
+<p class="text-xs text-slate-500 mt-1">Quantidade de registros importados, confirmada por agrupamento no PostgreSQL. Não representa evolução monetária.</p>
+</div>
+<div class="relative w-full min-h-[260px]"><canvas id="yearChart"></canvas></div>
+</div>
+<div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+<h3 class="text-base font-bold text-slate-900">Qualidade dos vínculos</h3>
+<div class="border-b border-slate-100 pb-3"><p class="text-2xl font-extrabold text-slate-900">4.215.227</p><p class="text-sm text-slate-500">Despesas sem fornecedor identificado (47,61% dos registros)</p></div>
+<div class="border-b border-slate-100 pb-3"><p class="text-2xl font-extrabold text-slate-900">8.854.384</p><p class="text-sm text-slate-500">Despesas sem contrato associado no banco (100%)</p></div>
+<div><p class="text-2xl font-extrabold text-slate-900">2.004</p><p class="text-sm text-slate-500">Contratos sem licitação vinculada (aprox. 1,23%)</p></div>
+<p class="text-xs text-amber-900 rounded-lg bg-amber-50 border border-amber-100 p-3">Ausência de vínculo na base não comprova inexistência de contrato, irregularidade ou ausência de licitação na realidade.</p>
+</div>
+</section>
+</section>
+<!-- ========================================================= -->
+
+<!-- VIEW ANALÍTICA — leitura local de CSV exportado pelo pgAdmin -->
+<section class="tab-view hidden space-y-6 fade-in" id="view-analysis">
+  <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+    <p class="text-xs font-bold uppercase tracking-wide text-blue-700">Análise comparativa · 2018–2024</p>
+    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Concentração de gastos e favorecidos identificados</h2>
+    <p class="text-sm text-slate-600">Recorte inicial: <strong>Recife, Caruaru, Petrolina, Serra Talhada e Salgueiro</strong>. Os demais municípios continuam no banco. As métricas estão preenchidas com os três CSVs reais exportados do PostgreSQL e conferidos com as consultas SQL, sem números simulados.</p>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+      <strong>Fonte dos resultados:</strong> resultados dos blocos 1, 2 e 3 de <code>CONSULTAS_COMPARACAO_5_CIDADES_2018_2024.sql</code>, exportados do PostgreSQL e incorporados nesta página. Os seletores abaixo são <strong>opcionais</strong>, caso a equipe queira substituir algum CSV por uma nova execução. Nenhuma senha de banco é necessária.
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50 cursor-pointer">
+        <span class="block text-sm font-bold text-slate-900 mb-1">1. Concentração — municípios</span>
+        <span class="block text-xs text-slate-500 mb-2">01_concentracao_municipios.csv</span>
+        <input aria-label="Selecionar CSV da pergunta 1" id="csv-q1" type="file" accept=".csv,text/csv" class="w-full text-xs" onchange="loadAnalysisCSV('q1',this)"/>
+        <span class="block text-xs mt-2 text-emerald-700" id="file-q1-status">✓ 5 linhas reais incorporadas (troca opcional)</span>
+      </label>
+      <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50 cursor-pointer">
+        <span class="block text-sm font-bold text-slate-900 mb-1">2. Modalidades — recorrência</span>
+        <span class="block text-xs text-slate-500 mb-2">02_modalidades_recorrencia.csv</span>
+        <input aria-label="Selecionar CSV da pergunta 2" id="csv-q2" type="file" accept=".csv,text/csv" class="w-full text-xs" onchange="loadAnalysisCSV('q2',this)"/>
+        <span class="block text-xs mt-2 text-emerald-700" id="file-q2-status">✓ 58 linhas reais incorporadas (troca opcional)</span>
+      </label>
+      <label class="block rounded-xl border border-slate-200 p-4 bg-slate-50 cursor-pointer">
+        <span class="block text-sm font-bold text-slate-900 mb-1">3. Funções — diversidade</span>
+        <span class="block text-xs text-slate-500 mb-2">03_funcoes_diversidade.csv</span>
+        <input aria-label="Selecionar CSV da pergunta 3" id="csv-q3" type="file" accept=".csv,text/csv" class="w-full text-xs" onchange="loadAnalysisCSV('q3',this)"/>
+        <span class="block text-xs mt-2 text-emerald-700" id="file-q3-status">✓ 107 linhas reais incorporadas (troca opcional)</span>
+      </label>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <label for="selected-city" class="text-sm font-semibold text-slate-700">Município:</label>
+      <select id="selected-city" onchange="renderComparativeAnalysis()" class="border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm">
+        <option>Recife</option><option>Caruaru</option><option>Petrolina</option><option>Serra Talhada</option><option>Salgueiro</option>
+      </select>
+      <span class="text-xs text-slate-500">O gráfico 1 compara as cinco cidades; os gráficos 2 e 3 seguem o município selecionado.</span>
+    </div>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-3" id="quadro-cobertura-final">
+ <div><h3 class="text-base font-bold text-slate-900">Como ler os percentuais: cobertura e denominadores</h3>
+ <p class="text-xs text-slate-600 mt-1">A taxa de registros sem identificação <strong>não é</strong> igual ao percentual monetário sem identificação. Compare as duas medidas antes de interpretar concentração. Valores apenas do recorte de cinco cidades.</p></div>
+ <div class="overflow-x-auto"><table class="w-full min-w-[780px] text-xs"><thead class="bg-slate-100 text-slate-700"><tr><th scope="col" class="p-2 text-left">Município</th><th scope="col" class="p-2 text-right">Despesas</th><th scope="col" class="p-2 text-right">Registros sem favorecido</th><th scope="col" class="p-2 text-right">Valor pago identificado</th><th scope="col" class="p-2 text-right">Top 5 / pago identificado</th><th scope="col" class="p-2 text-right">Top 5 / pago total</th></tr></thead><tbody><tr class="border-b border-slate-100"><th scope="row" class="p-2 text-left font-semibold">Caruaru</th><td class="p-2 text-right">274.084</td><td class="p-2 text-right">50,65%</td><td class="p-2 text-right">89,33%</td><td class="p-2 text-right">57,20%</td><td class="p-2 text-right">51,09%</td></tr><tr class="border-b border-slate-100"><th scope="row" class="p-2 text-left font-semibold">Petrolina</th><td class="p-2 text-right">59.942</td><td class="p-2 text-right">25,19%</td><td class="p-2 text-right">98,39%</td><td class="p-2 text-right">57,94%</td><td class="p-2 text-right">57,01%</td></tr><tr class="border-b border-slate-100"><th scope="row" class="p-2 text-left font-semibold">Recife</th><td class="p-2 text-right">351.077</td><td class="p-2 text-right">28,01%</td><td class="p-2 text-right">98,97%</td><td class="p-2 text-right">45,17%</td><td class="p-2 text-right">44,71%</td></tr><tr class="border-b border-slate-100"><th scope="row" class="p-2 text-left font-semibold">Salgueiro</th><td class="p-2 text-right">46.210</td><td class="p-2 text-right">42,38%</td><td class="p-2 text-right">58,32%</td><td class="p-2 text-right">54,37%</td><td class="p-2 text-right">31,71%</td></tr><tr class="border-b border-slate-100"><th scope="row" class="p-2 text-left font-semibold">Serra Talhada</th><td class="p-2 text-right">130.594</td><td class="p-2 text-right">30,35%</td><td class="p-2 text-right">49,64%</td><td class="p-2 text-right">27,97%</td><td class="p-2 text-right">13,88%</td></tr></tbody></table></div>
+ <p class="text-xs text-amber-900">Os cinco maiores por valor <strong>pago</strong> podem diferir dos cinco maiores por valor <strong>empenhado</strong>. Os percentuais do top 5 não são percentuais exclusivamente de empresas contratadas.</p>
+ </div>
+<div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+    <h3 class="font-bold text-slate-900">Pergunta 1 · Qual a concentração nos cinco maiores favorecidos identificados?</h3>
+    <p class="text-xs text-slate-500">Top 5 por valor <strong>pago</strong> e por valor <strong>empenhado</strong>, calculados separadamente. Percentuais entre valores com identificação, não em toda a despesa. O cadastro chamado <code>fornecedor</code> inclui também folha de pagamento, fundos previdenciários e órgãos públicos: <strong>não interprete estes números como concentração exclusiva em empresas fornecedoras.</strong> Veja a cobertura na tabela.</p>
+    <div class="relative w-full" style="min-height:310px"><canvas id="q1-chart" aria-label="Comparação de concentração dos top cinco fornecedores por município"></canvas></div>
+    <div class="overflow-x-auto" id="q1-table"><p class="text-sm text-slate-500">Resultados incorporados do PostgreSQL.</p></div>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+    <h3 class="font-bold text-slate-900">Pergunta 2 · Como os procedimentos de contratação se relacionam à recorrência?</h3>
+    <p class="text-xs text-slate-500">Recorrente = fornecedor vinculado a pelo menos duas <strong>licitações distintas</strong> da mesma modalidade. O vínculo é licitação → contrato → fornecedor; não há atribuição de pagamentos à modalidade. <strong>Dispensa e Inexigibilidade são contratações diretas, não modalidades de licitação concorrencial.</strong></p>
+    <div class="relative w-full" style="min-height:290px"><canvas id="q2-chart" aria-label="Porcentagem de fornecedores recorrentes por modalidade de licitação"></canvas></div>
+    <div class="overflow-x-auto" id="q2-table"><p class="text-sm text-slate-500">Resultados incorporados do PostgreSQL.</p></div>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-3">
+    <h3 class="font-bold text-slate-900">Pergunta 3 · Quais funções concentram mais favorecidos identificados e pagamentos?</h3>
+    <p class="text-xs text-slate-500">As funções abaixo são os valores <strong>armazenados na coluna <code>despesa.funcao</code></strong>. Os gráficos usam as dez funções com maior valor pago do município, sujeitos à classificação e identificação disponíveis. “Obras” não deve ser presumida como função equivalente a Saúde/Educação. <strong>Rótulos originais foram preservados; há inconsistências como Encargos Especias / ENCARGOS ESPECIAIS e Assistêncial Social / ASSISTÊNCIA SOCIAL.</strong></p>
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div><p class="text-xs font-semibold text-slate-500">Identificadores de favorecidos distintos</p><div class="relative" style="min-height:300px"><canvas id="q3-count-chart"></canvas></div></div>
+      <div><p class="text-xs font-semibold text-slate-500">% dos pagamentos identificados nos cinco maiores</p><div class="relative" style="min-height:300px"><canvas id="q3-pct-chart"></canvas></div></div>
+    </div>
+    <div class="overflow-x-auto" id="q3-table"><p class="text-sm text-slate-500">Resultados incorporados do PostgreSQL.</p></div>
+  </div>
+  <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4" id="interpretacao-cientifica">
+    <p class="text-xs font-bold uppercase tracking-wide text-blue-700">Leitura dos resultados</p>
+    <h3 class="text-lg font-bold text-slate-900">Interpretação científica e limites das conclusões</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-sm text-slate-700 leading-relaxed">
+      <div class="rounded-xl border border-slate-200 p-4 space-y-2"><h4 class="font-bold text-slate-900">1 · Concentração dos pagamentos</h4><p><strong>Petrolina (57,94%)</strong> tem a maior concentração entre os cinco maiores favorecidos identificados, e <strong>Serra Talhada (27,97%)</strong>, a menor. Não se trata necessariamente de empresas: os rankings incluem folha de pagamento, fundos previdenciários e órgãos públicos.</p><p>Em <strong>Salgueiro</strong>, o top 5 corresponde a <strong>54,37%</strong> do valor identificado, mas apenas <strong>31,71%</strong> de todo o valor pago. Em <strong>Serra Talhada</strong>, 27,97% identificados equivalem a 13,88% do total.</p></div>
+      <div class="rounded-xl border border-slate-200 p-4 space-y-2"><h4 class="font-bold text-slate-900">2 · Recorrência por procedimento</h4><p>No pregão eletrônico, a recorrência vai de <strong>22,60% em Petrolina</strong> a <strong>41,37% em Serra Talhada</strong>. Em inexigibilidade, vai de <strong>7,50% em Petrolina</strong> a <strong>52,58% no Recife</strong>.</p><p>Esses percentuais correspondem a fornecedores associados por contrato a pelo menos duas licitações distintas da mesma categoria. <strong>Dispensa e inexigibilidade são contratações diretas</strong>; recorrência não é evidência de irregularidade.</p></div>
+      <div class="rounded-xl border border-slate-200 p-4 space-y-2"><h4 class="font-bold text-slate-900">3 · Saúde e Educação</h4><p><strong>Caruaru</strong> apresenta as maiores contagens brutas de favorecidos distintos nas duas funções: <strong>2.076 em Saúde</strong> e <strong>2.896 em Educação</strong>. Isso não mede, isoladamente, diversidade de mercado nem eficiência de gestão.</p><p><strong>Serra Talhada</strong> tem as menores concentrações do top 5 nos pagamentos identificados: <strong>39,71%</strong> em Saúde e <strong>40,94%</strong> em Educação. Existem grafias divergentes entre outras funções; “Obras” não é uma função equivalente a essas duas.</p></div>
+    </div>
+    <p class="text-xs text-slate-600 border-t border-slate-200 pt-3"><strong>Síntese:</strong> os indicadores mostram diferenças entre as cinco cidades, mas são descritivos, não causalidade, favorecimento, irregularidade ou classificação de desempenho. A pergunta sobre <em>empresas fornecedoras</em> requer classificar e recalcular registros não comerciais; essa etapa permanece pendente. A normalização de classificações orçamentárias também não está integralmente implementada.</p>
+  </div>
+  <div class="rounded-xl border border-slate-200 bg-slate-100 p-4 text-xs text-slate-600">
+    <strong>Limitações essenciais:</strong> alguns registros no cadastro fornecedor correspondem a folhas de pagamento, previdência ou tributos, não necessariamente fornecedores comerciais. Os percentuais das perguntas 1 e 3 não são métricas exclusivas de empresas comerciais; é necessária uma nova classificação e recálculo para esse objetivo. na base completa 4.215.227 despesas têm fornecedor desconhecido; os percentuais de concentração usam apenas valores com fornecedor identificado. O campo <code>id_contrato</code> da despesa está 100% nulo; não é possível analisar despesa paga por modalidade de licitação. Um recorte de cinco cidades serve à comparação ilustrativa, não representa automaticamente todos os municípios de PE.
+  </div>
+</section>
+
+<!-- VIEW 2: LINHA DO TEMPO DAS ETAPAS (1 A 7)                 -->
+<!-- ========================================================= -->
+<section class="tab-view hidden space-y-6 fade-in" id="view-timeline">
+<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="text-2xl font-bold text-slate-900 tracking-tight">Linha do Tempo do Projeto</h2>
+<p class="text-sm text-slate-600 mt-1">
+                Clique em qualquer etapa abaixo para inspecionar o resumo, entregas e observações técnicas.
+              </p>
+</div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" onclick="navigateStage(-1)">
+<i class="w-4 h-4" data-lucide="chevron-left"></i> Anterior
+              </button>
+<button class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition" onclick="navigateStage(1)">
+                Próxima <i class="w-4 h-4" data-lucide="chevron-right"></i>
+</button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Interactive Vertical Stepper -->
+<div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs space-y-2" id="timeline-list">
+<!-- Populated via JS -->
+</div>
+<!-- Stage Detail Panel -->
+<div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-xs sticky top-6" id="stage-detail-panel">
+<!-- Populated via JS -->
+</div>
+</div>
+</section>
+<!-- ========================================================= -->
+<!-- VIEW 3: ARQUITETURA & MODELO DE DADOS                     -->
+<!-- ========================================================= -->
+<section class="tab-view hidden space-y-6 fade-in" id="view-architecture">
+<div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-slate-700"><strong>Ajustes de modelagem pendentes:</strong> função e subfunção ainda são textos em <code>despesa</code>; programa, ação e elemento não foram modelados nesta versão. A 3FN completa não foi demonstrada. <code>valor_liquido</code> não deve ser apresentado como valor liquidado sem verificação na fonte. O vínculo entre despesa e contrato é opcional e está 100% nulo na carga. </div><div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div>
+<h2 class="text-2xl font-bold text-slate-900 tracking-tight">Arquitetura &amp; Modelo de Dados</h2>
+<p class="text-sm text-slate-600 mt-1">
+                Estrutura relacional implementada no PostgreSQL (<code class="px-1.5 py-0.5 rounded bg-slate-100 text-blue-700 font-mono text-xs">gestao_publica_municipal</code>) a partir do MER/DER.
+              </p>
+</div>
+<div class="flex items-center gap-2 text-xs font-medium text-slate-600 bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200">
+<i class="w-4 h-4 text-blue-600" data-lucide="table-2"></i>
+              6 Tabelas Definitivas
+            </div>
+</div>
+</div>
+<!-- 6 Database Tables Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+<!-- Table 1: MUNICIPIO -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">MUNICIPIO</span>
+<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">185 reg.</span>
+</div>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Identifica os municípios pernambucanos analisados no escopo do projeto.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+<i class="w-3.5 h-3.5 text-amber-500" data-lucide="key-round"></i>
+<span>Chave primária simples (PK)</span>
+</div>
+</div>
+<!-- Table 2: UNIDADE_GESTORA -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">UNIDADE_GESTORA</span>
+<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">1.496 reg.</span>
+</div>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Identifica os órgãos públicos municipais responsáveis pela gestão e execução dos recursos.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+<i class="w-3.5 h-3.5 text-blue-500" data-lucide="link"></i>
+<span>Relacionada a MUNICIPIO (FK)</span>
+</div>
+</div>
+<!-- Table 3: FORNECEDOR -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">FORNECEDOR</span>
+<span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Consolidada</span>
+</div>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Cadastro de pessoas e entidades identificadas nos registros, incluindo empresas e outros favorecidos/credores, como órgãos públicos e folhas de pagamento. Não representa exclusivamente fornecedores comerciais.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+<i class="w-3.5 h-3.5 text-emerald-500" data-lucide="shield-check"></i>
+<span>Tratamento de CPFs mascarados</span>
+</div>
+</div>
+<!-- Table 4: LICITACAO -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">LICITACAO</span>
+<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">173.440 reg.</span>
+</div>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Registra os processos licitatórios realizados e suas respectivas modalidades de contratação.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+<i class="w-3.5 h-3.5 text-slate-400" data-lucide="gavel"></i>
+<span>Base para análise de modalidades</span>
+</div>
+</div>
+<!-- Table 5: CONTRATO -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">CONTRATO</span>
+<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">162.362 reg.</span>
+</div>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Armazena as informações formais dos contratos públicos firmados com fornecedores.
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-slate-500">
+<i class="w-3.5 h-3.5 text-blue-500" data-lucide="link-2"></i>
+<span>Vínculo opcional com DESPESA</span>
+</div>
+</div>
+<!-- Table 6: DESPESA -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs hover:shadow-md hover:border-blue-300 transition flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="font-mono text-sm font-bold text-slate-900 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">DESPESA</span>
+<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-100">8.854.384 reg.</span>
+</div>
+<p class="text-sm text-slate-600 leading-relaxed">
+                Registra os gastos públicos municipais e seus valores financeiros (empenhados e pagos).
+              </p>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 text-xs text-amber-600 font-medium">
+<i class="w-3.5 h-3.5 shrink-0" data-lucide="alert-circle"></i>
+<span>id_contrato permanece nulo na carga</span>
+</div>
+</div>
+</div>
+<!-- Normalization Status Board -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+<div>
+<h3 class="text-base font-bold text-slate-900">Quadro de Normalização (Etapa 5)</h3>
+<p class="text-xs text-slate-500 mt-0.5">Avaliação da estrutura das tabelas para evitar redundâncias e anomalias de dependência</p>
+</div>
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-xs font-semibold border border-amber-200 self-start">
+              Análise documentada
+            </span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- 1FN -->
+<div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm font-bold text-slate-900">1FN — Primeira Forma Normal</span>
+<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+<i class="w-3.5 h-3.5" data-lucide="check-circle-2"></i> Compatível
+                </span>
+</div>
+<p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Verifica se cada campo armazena apenas um valor individual (atomicidade). A estrutura atual foi considerada compatível.
+              </p>
+</div>
+<!-- 2FN -->
+<div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm font-bold text-slate-900">2FN — Segunda Forma Normal</span>
+<span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+<i class="w-3.5 h-3.5" data-lucide="check-circle-2"></i> Compatível
+                </span>
+</div>
+<p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Verifica se os atributos dependem da chave primária completa. Com o uso de chaves primárias simples, não foram identificadas dependências parciais.
+              </p>
+</div>
+<!-- 3FN -->
+<div class="rounded-xl border border-amber-200 bg-amber-50/50 p-5">
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm font-bold text-slate-900">3FN — Terceira Forma Normal</span>
+<span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">
+<i class="w-3.5 h-3.5" data-lucide="alert-triangle"></i> Em validação
+                </span>
+</div>
+<p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Pontos de melhoria identificados: separar <strong>função, subfunção, programa, ação e elemento de despesa</strong> em tabelas próprias. Algumas validações ainda dependem de confirmação.
+              </p>
+</div>
+</div>
+</div>
+</section>
+<!-- ========================================================= -->
+<!-- VIEW 4: PIPELINE ETL & LIMITAÇÕES                         -->
+<!-- ========================================================= -->
+<section class="tab-view hidden space-y-6 fade-in" id="view-etl">
+<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<h2 class="text-2xl font-bold text-slate-900 tracking-tight">Pipeline ETL &amp; Limitações Conhecidas</h2>
+<p class="text-sm text-slate-600 mt-1">
+            Fluxo de aquisição, tratamento em staging e carga final dos dados do TCE-PE no PostgreSQL, além dos desafios técnicos documentados.
+          </p>
+</div>
+<!-- Visual ETL Flowchart -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<h3 class="text-base font-bold text-slate-900 mb-5 flex items-center gap-2">
+<i class="w-4 h-4 text-blue-600" data-lucide="git-merge"></i>
+            Fluxo de Aquisição e Carga (Etapa 7)
+          </h3>
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-4 relative">
+<!-- Step 1: Extração -->
+<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between relative">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-100 px-2.5 py-1 rounded-lg">1. Extração</span>
+<i class="w-5 h-5 text-blue-600" data-lucide="download-cloud"></i>
+</div>
+<ul class="space-y-2.5 text-xs sm:text-sm text-slate-700">
+<li class="flex items-start gap-2">
+<i class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" data-lucide="file-code-2"></i>
+<span><code class="font-mono text-xs font-semibold text-slate-900">extrair_despesas_municipais_2018_a_2025_v2.py</code>: Leitura dos arquivos XML municipais do TomeConta (2018 a 2024).</span>
+</li>
+<li class="flex items-start gap-2">
+<i class="w-4 h-4 text-slate-400 shrink-0 mt-0.5" data-lucide="file-code-2"></i>
+<span><code class="font-mono text-xs font-semibold text-slate-900">extrair_licitacoes_municipais_por_ano.py</code>: Extração de licitações municipais a partir de XMLs anuais; contratos e fornecedores tratados em fluxos específicos.</span>
+</li>
+</ul>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-medium text-slate-500">Origem: XML TomeConta • saídas CSV por ano</div>
+</div>
+<!-- Step 2: Staging -->
+<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-100 px-2.5 py-1 rounded-lg">2. Staging</span>
+<i class="w-5 h-5 text-indigo-600" data-lucide="layers"></i>
+</div>
+<p class="text-xs sm:text-sm text-slate-700 mb-2.5">Arquivos XML originais preservados e CSVs tratados para alimentar as seis tabelas finais:</p>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">Municípios</span>
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">Unid. Gestoras</span><span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">Fornecedores</span>
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">Licitações</span>
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">Contratos</span>
+<span class="px-2 py-0.5 rounded bg-white border border-slate-200 text-xs text-slate-700">Despesas</span>
+</div>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-medium text-slate-500">Pré-carga em CSV • validações de integridade</div>
+</div>
+<!-- Step 3: Transformação -->
+<div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">3. Transformação</span>
+<i class="w-5 h-5 text-amber-600" data-lucide="sparkles"></i>
+</div>
+<p class="text-xs font-mono font-semibold text-slate-900 mb-2">Scripts Python de extração/reconciliação</p>
+<ul class="space-y-1.5 text-xs text-slate-700 list-disc list-inside">
+<li>Consolidação de fornecedores</li>
+<li>Tratamento de CPFs mascarados</li>
+<li>Precisão de valores financeiros</li>
+<li>Prevenção de duplicatas</li>
+<li>Associação via chaves estrangeiras</li>
+</ul>
+</div>
+<div class="mt-4 pt-3 border-t border-slate-200/70 text-[11px] font-medium text-slate-500">
+                Limpeza e integridade referencial
+              </div>
+</div>
+<!-- Step 4: Carga Final -->
+<div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-3">
+<span class="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg">4. Carga Final</span>
+<i class="w-5 h-5 text-emerald-600" data-lucide="database-zap"></i>
+</div>
+<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  Inserção nas <strong>6 tabelas definitivas</strong> do banco <code class="font-mono text-xs font-semibold text-slate-900">gestao_publica_municipal</code> no PostgreSQL.
+                </p>
+</div>
+<div class="mt-4 pt-3 border-t border-emerald-200/70 text-[11px] font-semibold text-emerald-800">
+                8.854.384 despesas verificadas
+              </div>
+</div>
+</div>
+</div>
+<!-- Challenges & Known Limitations Panel -->
+<div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs">
+<div class="flex items-center gap-2.5 mb-5">
+<div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+<i class="w-4 h-4" data-lucide="alert-triangle"></i>
+</div>
+<div>
+<h3 class="text-base font-bold text-slate-900">Desafios e Limitações Conhecidas</h3>
+<p class="text-xs text-slate-500">Restrições técnicas identificadas durante a extração e carga dos dados</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Limitation 1 -->
+<div class="rounded-xl border border-amber-200/80 bg-amber-50/40 p-5 space-y-2">
+<div class="flex items-center gap-2 text-amber-800 font-bold text-sm">
+<i class="w-4 h-4 shrink-0" data-lucide="unlink"></i>
+<span>Vínculo Despesa ↔ Contrato</span>
+</div>
+<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                A fonte utilizada não disponibiliza um vínculo direto entre despesas e contratos. Por isso, o campo <code class="font-mono text-xs bg-white px-1 py-0.5 rounded border border-amber-200">id_contrato</code> permanece <strong>nulo</strong> nesse processo de carga.
+              </p>
+</div>
+<!-- Limitation 2 -->
+<div class="rounded-xl border border-rose-200/80 bg-rose-50/40 p-5 space-y-2">
+<div class="flex items-center gap-2 text-rose-800 font-bold text-sm">
+<i class="w-4 h-4 shrink-0" data-lucide="filter-x"></i>
+<span>Cobertura dos Fornecedores</span>
+</div>
+<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">Os 4.215.227 lançamentos sem fornecedor identificado permaneceram no banco, com id_fornecedor NULL. Outros problemas de fonte foram tratados sem descartar esses lançamentos.</p>
+</div>
+<!-- Limitation 3 -->
+<div class="rounded-xl border border-blue-200/80 bg-blue-50/40 p-5 space-y-2">
+<div class="flex items-center gap-2 text-blue-800 font-bold text-sm">
+<i class="w-4 h-4 shrink-0" data-lucide="wrench"></i>
+<span>Tratamento de XML e reconciliação por ano</span>
+</div>
+<p class="text-xs sm:text-sm text-slate-700 leading-relaxed">Caracteres inválidos em alguns XMLs exigiram tratamento controlado da leitura e reconciliação por ano. A carga final foi feita a partir dos XMLs do TomeConta e CSVs tratados.</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Application Logic -->
+<script>
+    // =========================================================
+    // DATA: 7 PROJECT STAGES
+    // =========================================================
+    const stagesData = [
+      {
+            "id": 1,
+            "title": "Descoberta",
+            "status": "Concluída",
+            "statusType": "success",
+            "icon": "compass",
+            "summary": "Seleção de tema, fonte pública (TCE-PE/TomeConta) e escopo municipal em Pernambuco.",
+            "deliverables": [
+                  "Objetivo: analisar concentração de gastos e recorrência de fornecedores.",
+                  "Fonte principal da carga final: exportações XML do TomeConta/TCE-PE.",
+                  "Recorte analítico escolhido: despesas 2018–2024."
+            ],
+            "notes": "O banco contém licitações e contratos de 2025 para preservação histórica, mas as análises comparáveis exigem filtros."
+      },
+      {
+            "id": 2,
+            "title": "Requisitos",
+            "status": "Concluída",
+            "statusType": "success",
+            "icon": "list-checks",
+            "summary": "Definição de três perguntas: concentração nos cinco maiores fornecedores, recorrência por modalidade licitatória e diversidade por função/setor.",
+            "deliverables": [
+                  "Métricas de valores pagos e empenhados por fornecedor.",
+                  "Vínculo de contratos e licitações para estudar modalidades.",
+                  "Classificação por função/subfunção nas despesas."
+            ],
+            "notes": "Os resultados quantitativos das três perguntas devem ser calculados por SQL; o arquivo HTML não contém esses resultados validados."
+      },
+      {
+            "id": 3,
+            "title": "Projeto conceitual",
+            "status": "Revisão entregue",
+            "statusType": "success",
+            "icon": "network",
+            "summary": "Diagrama com Município, Unidade Gestora, Fornecedor, Licitação, Contrato e Despesa.",
+            "deliverables": [
+                  "Modelo com 6 entidades e 8 relacionamentos por FK.",
+                  "Relacionamentos opcionais de Contrato–Licitação e Despesa–Contrato/Fornecedor.",
+                  "DER atualizado segundo a estrutura implementada."
+            ],
+            "notes": "A imagem antiga do DER pode não incluir o campo id_empenho_origem nem a alteração de id_despesa para BIGINT; usar o DER revisado."
+      },
+      {
+            "id": 4,
+            "title": "Projeto lógico",
+            "status": "Concluído com ressalvas",
+            "statusType": "info",
+            "icon": "table-properties",
+            "summary": "Seis relações e identificadores verificados contra o PostgreSQL.",
+            "deliverables": [
+                  "6 tabelas e 36 colunas.",
+                  "8 chaves estrangeiras, incluindo vínculos opcionais.",
+                  "id_despesa BIGINT IDENTITY e id_empenho_origem VARCHAR(50)."
+            ],
+            "notes": "O relacionamento entre despesa e contrato não está preenchido; não inferir modalidade de contratação a partir de despesa."
+      },
+      {
+            "id": 5,
+            "title": "Normalização",
+            "status": "Parcial — evolução proposta",
+            "statusType": "warning",
+            "icon": "check-square",
+            "summary": "Revisão de 1FN, 2FN e pontos ainda pendentes para normalização de classificações orçamentárias.",
+            "deliverables": [
+                  "Separação de entidades principais no modelo de seis tabelas.",
+                  "Função e subfunção ainda são campos textuais em despesa.",
+                  "Proposta de dimensões para função, subfunção, programa, ação e elemento."
+            ],
+            "notes": "Não declarar 3FN completa: dimensões orçamentárias ainda não foram implementadas e dados de programa/ação/elemento não constam das seis tabelas."
+      },
+      {
+            "id": 6,
+            "title": "Projeto físico",
+            "status": "Implementado e conferido",
+            "statusType": "success",
+            "icon": "server",
+            "summary": "Banco gestao_publica_municipal implementado no PostgreSQL e conferido no pgAdmin.",
+            "deliverables": [
+                  "185 municípios, 1.496 UGs, 97.374 fornecedores.",
+                  "173.440 licitações e 162.362 contratos (base também contém 2025).",
+                  "8.854.384 despesas municipais (2018–2024)."
+            ],
+            "notes": "Dump SQL Plain exportado (~946 MiB) e senha alterada; teste independente de restauração ainda não documentado."
+      },
+      {
+            "id": 7,
+            "title": "Aquisição e carga dos dados",
+            "status": "Carga concluída; auditoria parcial",
+            "statusType": "success",
+            "icon": "database-zap",
+            "summary": "Importação de XMLs do TomeConta via CSVs tratados, com reconciliação de empenhos e integração referencial ao PostgreSQL.",
+            "deliverables": [
+                  "Scripts Python para licitações, contratos, fornecedores e despesas.",
+                  "Reconciliação de conflitos de ID_EMPENHO entre unidades gestoras.",
+                  "Conferência de contagens anuais e 8 FKs no PostgreSQL.",
+                  "Validação de ausência de vínculos e limitações documentadas."
+            ],
+            "notes": "4.215.227 despesas sem fornecedor, todas sem contrato associado; 2.004 contratos sem licitação. Semântica de valor_liquido e origem de algumas datas contratuais exigem ressalvas."
+      }
+];
+
+    let activeStageId = 1;
+    let volumeChartInstance = null;
+
+    // =========================================================
+    // NAVIGATION & SIDEBAR
+    // =========================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+
+    function switchTab(tabName) {
+      // Hide all views
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      // Show target view
+      const target = document.getElementById(`view-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      // Update sidebar button styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-tab') === tabName;
+        if (isSelected) {
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800', 'hover:text-white');
+        }
+      });
+
+      if (tabName === 'analysis') {
+        requestAnimationFrame(() => renderComparativeAnalysis());
+      }
+      // Close mobile sidebar after selection
+      toggleSidebar(false);
+    }
+
+    // =========================================================
+    // TIMELINE RENDERING
+    // =========================================================
+    function getStatusBadge(status, type) {
+      if (type === 'success') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${status}</span>`;
+      }
+      if (type === 'warning') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${status}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>${status}</span>`;
+    }
+
+    function renderTimeline() {
+      const listEl = document.getElementById('timeline-list');
+      listEl.innerHTML = stagesData.map(stage => {
+        const isActive = stage.id === activeStageId;
+        return `
+          <button onclick="selectStage(${stage.id})" class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+            isActive
+              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200/80 hover:border-blue-300 hover:bg-slate-50'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                isActive ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+              }">
+                ${stage.id}
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm font-bold truncate">${stage.title}</p>
+                <p class="text-[11px] truncate ${isActive ? 'text-slate-300' : 'text-slate-500'}">${stage.status}</p>
+              </div>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 shrink-0 ${isActive ? 'text-blue-400' : 'text-slate-400'}"></i>
+          </button>
+        `;
+      }).join('');
+
+      renderStageDetail();
+      lucide.createIcons();
+    }
+
+    function renderStageDetail() {
+      const stage = stagesData.find(s => s.id === activeStageId);
+      const panel = document.getElementById('stage-detail-panel');
+
+      panel.innerHTML = `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center border border-blue-100">
+                <i data-lucide="${stage.icon}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Etapa ${stage.id} de 7</p>
+                <h3 class="text-xl font-bold text-slate-900">${stage.title}</h3>
+              </div>
+            </div>
+            ${getStatusBadge(stage.status, stage.statusType)}
+          </div>
+
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Resumo da Etapa</h4>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">${stage.summary}</p>
+          </div>
+
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Principais Entregas e Atividades</h4>
+            <ul class="space-y-2.5">
+              ${stage.deliverables.map(item => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-700">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500 shrink-0 mt-0.5"></i>
+                  <span>${item}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex items-start gap-3">
+            <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+            <div>
+              <p class="text-xs font-bold text-slate-800 uppercase tracking-wide mb-1">Observações Técnicas</p>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${stage.notes}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectStage(id) {
+      activeStageId = id;
+      renderTimeline();
+    }
+
+    function navigateStage(delta) {
+      const next = activeStageId + delta;
+      if (next >= 1 && next <= stagesData.length) {
+        selectStage(next);
+      }
+    }
+
+    // =========================================================
+    // CHART.JS: VOLUME DE REGISTROS
+    // =========================================================
+    function initChart(scaleType = 'logarithmic') {
+      const ctx = document.getElementById('volumeChart').getContext('2d');
+      if (volumeChartInstance) {
+        volumeChartInstance.destroy();
+      }
+
+      const labels = ['Despesas', 'Licitações', 'Contratos', 'Fornecedores', 'Unid. Gestoras', 'Municípios'];
+      const values = [8854384, 173440, 162362, 97374, 1496, 185];
+      const colors = ['#0f172a', '#2563eb', '#3b82f6', '#14b8a6', '#64748b', '#94a3b8'];
+
+      volumeChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Registros verificados',
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 8,
+            barThickness: 28,
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              titleFont: { family: 'Inter', size: 13, weight: 'bold' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 12,
+              cornerRadius: 10,
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw.toLocaleString('pt-BR')} registros`
+              }
+            }
+          },
+          scales: {
+            x: {
+              type: scaleType,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { family: 'Inter', size: 11 },
+                color: '#64748b',
+                callback: function(value) {
+                  if (scaleType === 'logarithmic') {
+                    const allowed = [100, 1000, 10000, 100000, 1000000, 10000000];
+                    if (allowed.includes(value)) {
+                      return value >= 1000000 ? (value / 1000000) + 'M' : value >= 1000 ? (value / 1000) + 'k' : value;
+                    }
+                    return '';
+                  }
+                  return value >= 1000000 ? (value / 1000000) + 'M' : value >= 1000 ? (value / 1000) + 'k' : value;
+                }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: { family: 'Inter', size: 12, weight: '600' },
+                color: '#1e293b'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartScale(scaleType) {
+      const btnLog = document.getElementById('btn-scale-log');
+      const btnLin = document.getElementById('btn-scale-lin');
+
+      if (scaleType === 'logarithmic') {
+        btnLog.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        btnLin.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnLin.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        btnLog.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      }
+      initChart(scaleType);
+    }
+
+
+    // Série estática de registros, calculada pelo grupo em PostgreSQL.
+    let yearChartInstance = null;
+    function initYearChart() {
+      const el = document.getElementById('yearChart');
+      if (!el || typeof Chart === 'undefined') return;
+      if (yearChartInstance) yearChartInstance.destroy();
+      yearChartInstance = new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ['2018','2019','2020','2021','2022','2023','2024'],
+          datasets: [{label: 'Despesas (registros)', data: [1033953,1118757,1085493,1169909,1410819,1452399,1583054], backgroundColor:'#2563eb', borderRadius:6}]
+        },
+        options: {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:(context)=>context.raw.toLocaleString('pt-BR')+' registros'}}},scales:{y:{beginAtZero:true}}}
+      });
+    }
+
+
+    // Resultados verificados em CSV real são embutidos; ainda é possível importar novos CSVs locais.
+    const analyticData = {"q1":[{"municipio":"Caruaru","quantidade_despesas":"274084","despesas_sem_fornecedor":"138823","pct_despesas_sem_fornecedor":"50.65","total_pago":"7771041263.98","pago_identificado":"6941807603.76","top5_pago":"3970437633.54","pct_top5_pago_identificado":"57.20","pct_top5_pago_total":"51.09","total_empenhado":"7948421567.19","empenhado_identificado":"7109644287.59","top5_empenhado":"4009799600.60","pct_top5_empenhado_identificado":"56.40","pct_top5_empenhado_total":"50.45"},{"municipio":"Petrolina","quantidade_despesas":"59942","despesas_sem_fornecedor":"15099","pct_despesas_sem_fornecedor":"25.19","total_pago":"7688157069.00","pago_identificado":"7564322665.80","top5_pago":"4382999214.50","pct_top5_pago_identificado":"57.94","pct_top5_pago_total":"57.01","total_empenhado":"8314921566.83","empenhado_identificado":"8188543372.77","top5_empenhado":"4763993039.41","pct_top5_empenhado_identificado":"58.18","pct_top5_empenhado_total":"57.29"},{"municipio":"Recife","quantidade_despesas":"351077","despesas_sem_fornecedor":"98344","pct_despesas_sem_fornecedor":"28.01","total_pago":"40716253677.07","pago_identificado":"40295241822.41","top5_pago":"18202499074.36","pct_top5_pago_identificado":"45.17","pct_top5_pago_total":"44.71","total_empenhado":"42361937770.25","empenhado_identificado":"41896985203.77","top5_empenhado":"17407339285.47","pct_top5_empenhado_identificado":"41.55","pct_top5_empenhado_total":"41.09"},{"municipio":"Salgueiro","quantidade_despesas":"46210","despesas_sem_fornecedor":"19583","pct_despesas_sem_fornecedor":"42.38","total_pago":"1236113725.38","pago_identificado":"720958142.03","top5_pago":"391992179.85","pct_top5_pago_identificado":"54.37","pct_top5_pago_total":"31.71","total_empenhado":"1275536474.56","empenhado_identificado":"751162048.00","top5_empenhado":"409471427.02","pct_top5_empenhado_identificado":"54.51","pct_top5_empenhado_total":"32.10"},{"municipio":"Serra Talhada","quantidade_despesas":"130594","despesas_sem_fornecedor":"39637","pct_despesas_sem_fornecedor":"30.35","total_pago":"1939781851.18","pago_identificado":"962819731.92","top5_pago":"269267466.89","pct_top5_pago_identificado":"27.97","pct_top5_pago_total":"13.88","total_empenhado":"1995477232.30","empenhado_identificado":"1018397409.50","top5_empenhado":"284290943.92","pct_top5_empenhado_identificado":"27.92","pct_top5_empenhado_total":"14.25"}],"q2":[{"municipio":"Caruaru","modalidade_licitacao":"Pregão Eletrônico","fornecedores_com_contrato":"785","fornecedores_recorrentes":"187","pct_fornecedores_recorrentes":"23.82","contratos_vinculados":"1281"},{"municipio":"Caruaru","modalidade_licitacao":"Inexigibilidade","fornecedores_com_contrato":"309","fornecedores_recorrentes":"127","pct_fornecedores_recorrentes":"41.10","contratos_vinculados":"574"},{"municipio":"Caruaru","modalidade_licitacao":"Pregão Presencial","fornecedores_com_contrato":"188","fornecedores_recorrentes":"48","pct_fornecedores_recorrentes":"25.53","contratos_vinculados":"395"},{"municipio":"Caruaru","modalidade_licitacao":"Dispensa","fornecedores_com_contrato":"165","fornecedores_recorrentes":"32","pct_fornecedores_recorrentes":"19.39","contratos_vinculados":"243"},{"municipio":"Caruaru","modalidade_licitacao":"Concorrência - Presencial","fornecedores_com_contrato":"75","fornecedores_recorrentes":"36","pct_fornecedores_recorrentes":"48.00","contratos_vinculados":"283"},{"municipio":"Caruaru","modalidade_licitacao":"Tomada de Preços","fornecedores_com_contrato":"36","fornecedores_recorrentes":"15","pct_fornecedores_recorrentes":"41.67","contratos_vinculados":"93"},{"municipio":"Caruaru","modalidade_licitacao":"Chamamento Público","fornecedores_com_contrato":"14","fornecedores_recorrentes":"5","pct_fornecedores_recorrentes":"35.71","contratos_vinculados":"21"},{"municipio":"Caruaru","modalidade_licitacao":"Concorrência - Eletrônica","fornecedores_com_contrato":"14","fornecedores_recorrentes":"5","pct_fornecedores_recorrentes":"35.71","contratos_vinculados":"22"},{"municipio":"Caruaru","modalidade_licitacao":"Convite","fornecedores_com_contrato":"14","fornecedores_recorrentes":"3","pct_fornecedores_recorrentes":"21.43","contratos_vinculados":"17"},{"municipio":"Caruaru","modalidade_licitacao":"Dispensa Eletrônica","fornecedores_com_contrato":"3","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"3"},{"municipio":"Petrolina","modalidade_licitacao":"Pregão Eletrônico","fornecedores_com_contrato":"177","fornecedores_recorrentes":"40","pct_fornecedores_recorrentes":"22.60","contratos_vinculados":"326"},{"municipio":"Petrolina","modalidade_licitacao":"Pregão Presencial","fornecedores_com_contrato":"53","fornecedores_recorrentes":"13","pct_fornecedores_recorrentes":"24.53","contratos_vinculados":"76"},{"municipio":"Petrolina","modalidade_licitacao":"Inexigibilidade","fornecedores_com_contrato":"40","fornecedores_recorrentes":"3","pct_fornecedores_recorrentes":"7.50","contratos_vinculados":"45"},{"municipio":"Petrolina","modalidade_licitacao":"Dispensa","fornecedores_com_contrato":"24","fornecedores_recorrentes":"2","pct_fornecedores_recorrentes":"8.33","contratos_vinculados":"26"},{"municipio":"Petrolina","modalidade_licitacao":"Concorrência - Eletrônica","fornecedores_com_contrato":"9","fornecedores_recorrentes":"2","pct_fornecedores_recorrentes":"22.22","contratos_vinculados":"11"},{"municipio":"Petrolina","modalidade_licitacao":"Concorrência - Presencial","fornecedores_com_contrato":"5","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"5"},{"municipio":"Petrolina","modalidade_licitacao":"Tomada de Preços","fornecedores_com_contrato":"5","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"5"},{"municipio":"Petrolina","modalidade_licitacao":"Convite","fornecedores_com_contrato":"3","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"3"},{"municipio":"Petrolina","modalidade_licitacao":"Dispensa Eletrônica","fornecedores_com_contrato":"1","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"1"},{"municipio":"Recife","modalidade_licitacao":"Inexigibilidade","fornecedores_com_contrato":"426","fornecedores_recorrentes":"224","pct_fornecedores_recorrentes":"52.58","contratos_vinculados":"1685"},{"municipio":"Recife","modalidade_licitacao":"Pregão Eletrônico","fornecedores_com_contrato":"385","fornecedores_recorrentes":"117","pct_fornecedores_recorrentes":"30.39","contratos_vinculados":"823"},{"municipio":"Recife","modalidade_licitacao":"Dispensa","fornecedores_com_contrato":"151","fornecedores_recorrentes":"28","pct_fornecedores_recorrentes":"18.54","contratos_vinculados":"204"},{"municipio":"Recife","modalidade_licitacao":"Concorrência - Presencial","fornecedores_com_contrato":"113","fornecedores_recorrentes":"52","pct_fornecedores_recorrentes":"46.02","contratos_vinculados":"338"},{"municipio":"Recife","modalidade_licitacao":"Chamamento Público","fornecedores_com_contrato":"108","fornecedores_recorrentes":"4","pct_fornecedores_recorrentes":"3.70","contratos_vinculados":"124"},{"municipio":"Recife","modalidade_licitacao":"Pregão Presencial","fornecedores_com_contrato":"81","fornecedores_recorrentes":"26","pct_fornecedores_recorrentes":"32.10","contratos_vinculados":"163"},{"municipio":"Recife","modalidade_licitacao":"Tomada de Preços","fornecedores_com_contrato":"61","fornecedores_recorrentes":"28","pct_fornecedores_recorrentes":"45.90","contratos_vinculados":"131"},{"municipio":"Recife","modalidade_licitacao":"Convite","fornecedores_com_contrato":"52","fornecedores_recorrentes":"19","pct_fornecedores_recorrentes":"36.54","contratos_vinculados":"94"},{"municipio":"Recife","modalidade_licitacao":"Concorrência - Eletrônica","fornecedores_com_contrato":"33","fornecedores_recorrentes":"8","pct_fornecedores_recorrentes":"24.24","contratos_vinculados":"49"},{"municipio":"Recife","modalidade_licitacao":"Dispensa Eletrônica","fornecedores_com_contrato":"18","fornecedores_recorrentes":"1","pct_fornecedores_recorrentes":"5.56","contratos_vinculados":"19"},{"municipio":"Recife","modalidade_licitacao":"Procedimento de Licitação Próprio","fornecedores_com_contrato":"13","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"18"},{"municipio":"Recife","modalidade_licitacao":"BID - Licitação Pública Nacional (LPN)","fornecedores_com_contrato":"10","fornecedores_recorrentes":"1","pct_fornecedores_recorrentes":"10.00","contratos_vinculados":"11"},{"municipio":"Recife","modalidade_licitacao":"Lei 13.303/2016 - Pregão Presencial","fornecedores_com_contrato":"10","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"11"},{"municipio":"Recife","modalidade_licitacao":"Lei 13.303/2016 - Pregão Eletrônico","fornecedores_com_contrato":"8","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"8"},{"municipio":"Recife","modalidade_licitacao":"Lei 13.303/2016 - Dispensa","fornecedores_com_contrato":"7","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"7"},{"municipio":"Recife","modalidade_licitacao":"Lei 13.303/2016 - Inexigibilidade","fornecedores_com_contrato":"7","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"8"},{"municipio":"Recife","modalidade_licitacao":"BID - Seleção Baseada na Qualidade e Custo (SBQC)","fornecedores_com_contrato":"3","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"3"},{"municipio":"Recife","modalidade_licitacao":"Procedimento de Licitação Próprio - Eletrônico","fornecedores_com_contrato":"3","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"3"},{"municipio":"Recife","modalidade_licitacao":"BID - Seleção Baseada no Menor Custo (SBMC)","fornecedores_com_contrato":"1","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"1"},{"municipio":"Recife","modalidade_licitacao":"Concurso - Eletrônico","fornecedores_com_contrato":"1","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"1"},{"municipio":"Recife","modalidade_licitacao":"Regime Diferenciado de Contratações (RDC)","fornecedores_com_contrato":"1","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"1"},{"municipio":"Salgueiro","modalidade_licitacao":"Pregão Eletrônico","fornecedores_com_contrato":"330","fornecedores_recorrentes":"85","pct_fornecedores_recorrentes":"25.76","contratos_vinculados":"855"},{"municipio":"Salgueiro","modalidade_licitacao":"Pregão Presencial","fornecedores_com_contrato":"138","fornecedores_recorrentes":"38","pct_fornecedores_recorrentes":"27.54","contratos_vinculados":"467"},{"municipio":"Salgueiro","modalidade_licitacao":"Inexigibilidade","fornecedores_com_contrato":"104","fornecedores_recorrentes":"35","pct_fornecedores_recorrentes":"33.65","contratos_vinculados":"209"},{"municipio":"Salgueiro","modalidade_licitacao":"Dispensa","fornecedores_com_contrato":"69","fornecedores_recorrentes":"15","pct_fornecedores_recorrentes":"21.74","contratos_vinculados":"92"},{"municipio":"Salgueiro","modalidade_licitacao":"Convite","fornecedores_com_contrato":"29","fornecedores_recorrentes":"6","pct_fornecedores_recorrentes":"20.69","contratos_vinculados":"35"},{"municipio":"Salgueiro","modalidade_licitacao":"Tomada de Preços","fornecedores_com_contrato":"28","fornecedores_recorrentes":"13","pct_fornecedores_recorrentes":"46.43","contratos_vinculados":"64"},{"municipio":"Salgueiro","modalidade_licitacao":"Concorrência - Presencial","fornecedores_com_contrato":"4","fornecedores_recorrentes":"1","pct_fornecedores_recorrentes":"25.00","contratos_vinculados":"5"},{"municipio":"Salgueiro","modalidade_licitacao":"Dispensa Eletrônica","fornecedores_com_contrato":"1","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"1"},{"municipio":"Serra Talhada","modalidade_licitacao":"Pregão Eletrônico","fornecedores_com_contrato":"336","fornecedores_recorrentes":"139","pct_fornecedores_recorrentes":"41.37","contratos_vinculados":"1021"},{"municipio":"Serra Talhada","modalidade_licitacao":"Dispensa","fornecedores_com_contrato":"182","fornecedores_recorrentes":"50","pct_fornecedores_recorrentes":"27.47","contratos_vinculados":"315"},{"municipio":"Serra Talhada","modalidade_licitacao":"Inexigibilidade","fornecedores_com_contrato":"119","fornecedores_recorrentes":"26","pct_fornecedores_recorrentes":"21.85","contratos_vinculados":"167"},{"municipio":"Serra Talhada","modalidade_licitacao":"Pregão Presencial","fornecedores_com_contrato":"116","fornecedores_recorrentes":"37","pct_fornecedores_recorrentes":"31.90","contratos_vinculados":"189"},{"municipio":"Serra Talhada","modalidade_licitacao":"Convite","fornecedores_com_contrato":"31","fornecedores_recorrentes":"6","pct_fornecedores_recorrentes":"19.35","contratos_vinculados":"45"},{"municipio":"Serra Talhada","modalidade_licitacao":"Dispensa Eletrônica","fornecedores_com_contrato":"27","fornecedores_recorrentes":"3","pct_fornecedores_recorrentes":"11.11","contratos_vinculados":"31"},{"municipio":"Serra Talhada","modalidade_licitacao":"Tomada de Preços","fornecedores_com_contrato":"26","fornecedores_recorrentes":"10","pct_fornecedores_recorrentes":"38.46","contratos_vinculados":"48"},{"municipio":"Serra Talhada","modalidade_licitacao":"Concorrência - Presencial","fornecedores_com_contrato":"7","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"10"},{"municipio":"Serra Talhada","modalidade_licitacao":"Concorrência - Eletrônica","fornecedores_com_contrato":"3","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"3"},{"municipio":"Serra Talhada","modalidade_licitacao":"Leilão","fornecedores_com_contrato":"2","fornecedores_recorrentes":"0","pct_fornecedores_recorrentes":"0.00","contratos_vinculados":"2"}],"q3":[{"municipio":"Caruaru","funcao":"Educação","despesas":"51442","despesas_sem_fornecedor":"29625","fornecedores_distintos":"2896","total_pago":"2445407093.61","pago_identificado":"2358940301.34","top5_pago":"1618314914.09","pct_top5_pago_identificado":"68.60"},{"municipio":"Caruaru","funcao":"Saúde","despesas":"44594","despesas_sem_fornecedor":"19278","fornecedores_distintos":"2076","total_pago":"1869923530.04","pago_identificado":"1263862955.93","top5_pago":"762448998.62","pct_top5_pago_identificado":"60.33"},{"municipio":"Caruaru","funcao":"Administração","despesas":"39985","despesas_sem_fornecedor":"16412","fornecedores_distintos":"2101","total_pago":"870690434.43","pago_identificado":"838977969.86","top5_pago":"636407965.99","pct_top5_pago_identificado":"75.86"},{"municipio":"Caruaru","funcao":"Previdência Social","despesas":"379","despesas_sem_fornecedor":"118","fornecedores_distintos":"67","total_pago":"530212663.36","pago_identificado":"530082088.36","top5_pago":"529401000.07","pct_top5_pago_identificado":"99.87"},{"municipio":"Caruaru","funcao":"Encargos Especias","despesas":"5372","despesas_sem_fornecedor":"2542","fornecedores_distintos":"189","total_pago":"447614680.72","pago_identificado":"425571419.69","top5_pago":"408721788.84","pct_top5_pago_identificado":"96.04"},{"municipio":"Caruaru","funcao":"Gestão Ambiental","despesas":"1684","despesas_sem_fornecedor":"370","fornecedores_distintos":"273","total_pago":"362082553.62","pago_identificado":"361348654.05","top5_pago":"306424278.43","pct_top5_pago_identificado":"84.80"},{"municipio":"Caruaru","funcao":"Urbanismo","despesas":"2885","despesas_sem_fornecedor":"675","fornecedores_distintos":"294","total_pago":"286338542.72","pago_identificado":"282589029.71","top5_pago":"108602296.08","pct_top5_pago_identificado":"38.43"},{"municipio":"Caruaru","funcao":"Assistêncial Social","despesas":"91595","despesas_sem_fornecedor":"54928","fornecedores_distintos":"2060","total_pago":"207983860.20","pago_identificado":"157126580.82","top5_pago":"84317716.42","pct_top5_pago_identificado":"53.66"},{"municipio":"Caruaru","funcao":"Cultura","despesas":"15226","despesas_sem_fornecedor":"5804","fornecedores_distintos":"1030","total_pago":"206078642.14","pago_identificado":"192076600.19","top5_pago":"86208492.76","pct_top5_pago_identificado":"44.88"},{"municipio":"Caruaru","funcao":"Legislativa","despesas":"2293","despesas_sem_fornecedor":"428","fornecedores_distintos":"341","total_pago":"169110958.48","pago_identificado":"166724220.67","top5_pago":"154261360.48","pct_top5_pago_identificado":"92.52"},{"municipio":"Caruaru","funcao":"Energia","despesas":"215","despesas_sem_fornecedor":"24","fornecedores_distintos":"40","total_pago":"122146206.26","pago_identificado":"122107806.26","top5_pago":"120576105.33","pct_top5_pago_identificado":"98.75"},{"municipio":"Caruaru","funcao":"Agricultura","despesas":"11905","despesas_sem_fornecedor":"5433","fornecedores_distintos":"909","total_pago":"110152933.34","pago_identificado":"102522733.71","top5_pago":"64046417.39","pct_top5_pago_identificado":"62.47"},{"municipio":"Caruaru","funcao":"Saneamento","despesas":"270","despesas_sem_fornecedor":"8","fornecedores_distintos":"34","total_pago":"57461271.19","pago_identificado":"57449521.19","top5_pago":"40290537.58","pct_top5_pago_identificado":"70.13"},{"municipio":"Caruaru","funcao":"Direitos de Cidadania","despesas":"2236","despesas_sem_fornecedor":"416","fornecedores_distintos":"432","total_pago":"32239021.71","pago_identificado":"30714299.52","top5_pago":"21358211.77","pct_top5_pago_identificado":"69.54"},{"municipio":"Caruaru","funcao":"Segurança Pública","despesas":"279","despesas_sem_fornecedor":"64","fornecedores_distintos":"52","total_pago":"29657234.53","pago_identificado":"29601394.53","top5_pago":"28185903.20","pct_top5_pago_identificado":"95.22"},{"municipio":"Caruaru","funcao":"Comércio e Serviços","despesas":"131","despesas_sem_fornecedor":"36","fornecedores_distintos":"29","total_pago":"12575293.94","pago_identificado":"12320793.94","top5_pago":"10698567.72","pct_top5_pago_identificado":"86.83"},{"municipio":"Caruaru","funcao":"Desporto e Lazer","despesas":"3252","despesas_sem_fornecedor":"2564","fornecedores_distintos":"197","total_pago":"5153809.07","pago_identificado":"3728635.54","top5_pago":"1487643.04","pct_top5_pago_identificado":"39.90"},{"municipio":"Caruaru","funcao":"Habitação","despesas":"281","despesas_sem_fornecedor":"78","fornecedores_distintos":"42","total_pago":"3281256.98","pago_identificado":"3160520.81","top5_pago":"2954839.44","pct_top5_pago_identificado":"93.49"},{"municipio":"Caruaru","funcao":"Transporte","despesas":"60","despesas_sem_fornecedor":"20","fornecedores_distintos":"19","total_pago":"2931277.64","pago_identificado":"2902077.64","top5_pago":"2645160.03","pct_top5_pago_identificado":"91.15"},{"municipio":"Petrolina","funcao":"Educação","despesas":"13866","despesas_sem_fornecedor":"2336","fornecedores_distintos":"907","total_pago":"3170763313.02","pago_identificado":"3153332270.37","top5_pago":"2179680106.48","pct_top5_pago_identificado":"69.12"},{"municipio":"Petrolina","funcao":"Saúde","despesas":"14558","despesas_sem_fornecedor":"2691","fornecedores_distintos":"920","total_pago":"1398903495.28","pago_identificado":"1390608641.99","top5_pago":"986152425.34","pct_top5_pago_identificado":"70.92"},{"municipio":"Petrolina","funcao":"Administração","despesas":"15926","despesas_sem_fornecedor":"5497","fornecedores_distintos":"824","total_pago":"867528684.64","pago_identificado":"854675605.62","top5_pago":"691588163.95","pct_top5_pago_identificado":"80.92"},{"municipio":"Petrolina","funcao":"Urbanismo","despesas":"919","despesas_sem_fornecedor":"19","fornecedores_distintos":"82","total_pago":"646424215.81","pago_identificado":"646366795.00","top5_pago":"417866817.66","pct_top5_pago_identificado":"64.65"},{"municipio":"Petrolina","funcao":"Previdência Social","despesas":"2380","despesas_sem_fornecedor":"917","fornecedores_distintos":"120","total_pago":"569748975.23","pago_identificado":"568897752.88","top5_pago":"561838322.77","pct_top5_pago_identificado":"98.76"},{"municipio":"Petrolina","funcao":"Encargos Especias","despesas":"527","despesas_sem_fornecedor":"0","fornecedores_distintos":"32","total_pago":"241161766.82","pago_identificado":"241161766.82","top5_pago":"222892762.36","pct_top5_pago_identificado":"92.42"},{"municipio":"Petrolina","funcao":"Legislativa","despesas":"2276","despesas_sem_fornecedor":"1029","fornecedores_distintos":"185","total_pago":"160116963.82","pago_identificado":"93829295.18","top5_pago":"75655913.11","pct_top5_pago_identificado":"80.63"},{"municipio":"Petrolina","funcao":"Energia","despesas":"171","despesas_sem_fornecedor":"0","fornecedores_distintos":"16","total_pago":"134027801.68","pago_identificado":"134027801.68","top5_pago":"132071200.95","pct_top5_pago_identificado":"98.54"},{"municipio":"Petrolina","funcao":"Comércio e Serviços","despesas":"1993","despesas_sem_fornecedor":"700","fornecedores_distintos":"553","total_pago":"133890498.70","pago_identificado":"129345617.68","top5_pago":"53124162.47","pct_top5_pago_identificado":"41.07"},{"municipio":"Petrolina","funcao":"Assistêncial Social","despesas":"4057","despesas_sem_fornecedor":"840","fornecedores_distintos":"299","total_pago":"105012235.66","pago_identificado":"101334670.12","top5_pago":"56707892.00","pct_top5_pago_identificado":"55.96"},{"municipio":"Petrolina","funcao":"Judiciária","despesas":"961","despesas_sem_fornecedor":"43","fornecedores_distintos":"38","total_pago":"89236990.92","pago_identificado":"89190602.82","top5_pago":"88936794.20","pct_top5_pago_identificado":"99.72"},{"municipio":"Petrolina","funcao":"Segurança Pública","despesas":"158","despesas_sem_fornecedor":"56","fornecedores_distintos":"33","total_pago":"42199031.06","pago_identificado":"42162926.06","top5_pago":"40876492.90","pct_top5_pago_identificado":"96.95"},{"municipio":"Petrolina","funcao":"Comunicações","despesas":"76","despesas_sem_fornecedor":"0","fornecedores_distintos":"2","total_pago":"37849627.31","pago_identificado":"37849627.31","top5_pago":"37849627.31","pct_top5_pago_identificado":"100.00"},{"municipio":"Petrolina","funcao":"Transporte","despesas":"81","despesas_sem_fornecedor":"6","fornecedores_distintos":"27","total_pago":"26500759.21","pago_identificado":"26451797.21","top5_pago":"24490932.73","pct_top5_pago_identificado":"92.59"},{"municipio":"Petrolina","funcao":"Desporto e Lazer","despesas":"292","despesas_sem_fornecedor":"76","fornecedores_distintos":"42","total_pago":"14550534.53","pago_identificado":"14522934.53","top5_pago":"9873877.26","pct_top5_pago_identificado":"67.99"},{"municipio":"Petrolina","funcao":"Saneamento","despesas":"326","despesas_sem_fornecedor":"250","fornecedores_distintos":"27","total_pago":"14353776.83","pago_identificado":"8777340.83","top5_pago":"6549558.16","pct_top5_pago_identificado":"74.62"},{"municipio":"Petrolina","funcao":"Agricultura","despesas":"93","despesas_sem_fornecedor":"1","fornecedores_distintos":"28","total_pago":"13077110.03","pago_identificado":"13076610.03","top5_pago":"11479128.40","pct_top5_pago_identificado":"87.78"},{"municipio":"Petrolina","funcao":"Cultura","despesas":"292","despesas_sem_fornecedor":"194","fornecedores_distintos":"49","total_pago":"10131170.65","pago_identificado":"7821277.98","top5_pago":"6196025.78","pct_top5_pago_identificado":"79.22"},{"municipio":"Petrolina","funcao":"Gestão Ambiental","despesas":"880","despesas_sem_fornecedor":"392","fornecedores_distintos":"107","total_pago":"9947716.51","pago_identificado":"8184296.40","top5_pago":"6411979.39","pct_top5_pago_identificado":"78.34"},{"municipio":"Petrolina","funcao":"Habitação","despesas":"36","despesas_sem_fornecedor":"0","fornecedores_distintos":"8","total_pago":"2687966.16","pago_identificado":"2687966.16","top5_pago":"2655142.37","pct_top5_pago_identificado":"98.78"},{"municipio":"Petrolina","funcao":"Trabalho","despesas":"60","despesas_sem_fornecedor":"52","fornecedores_distintos":"5","total_pago":"43816.40","pago_identificado":"16450.40","top5_pago":"16450.40","pct_top5_pago_identificado":"100.00"},{"municipio":"Petrolina","funcao":"Não informada","despesas":"14","despesas_sem_fornecedor":"0","fornecedores_distintos":"13","total_pago":"618.73","pago_identificado":"618.73","top5_pago":"618.73","pct_top5_pago_identificado":"100.00"},{"municipio":"Recife","funcao":"Saúde","despesas":"56639","despesas_sem_fornecedor":"13127","fornecedores_distintos":"1716","total_pago":"9757602945.71","pago_identificado":"9681636822.80","top5_pago":"5390985329.60","pct_top5_pago_identificado":"55.68"},{"municipio":"Recife","funcao":"Urbanismo","despesas":"54583","despesas_sem_fornecedor":"14845","fornecedores_distintos":"1612","total_pago":"7826858977.12","pago_identificado":"7722613654.05","top5_pago":"2824016729.11","pct_top5_pago_identificado":"36.57"},{"municipio":"Recife","funcao":"Educação","despesas":"53965","despesas_sem_fornecedor":"31249","fornecedores_distintos":"1086","total_pago":"7445080662.61","pago_identificado":"7331262232.42","top5_pago":"4535270609.34","pct_top5_pago_identificado":"61.86"},{"municipio":"Recife","funcao":"Administração","despesas":"34490","despesas_sem_fornecedor":"5738","fornecedores_distintos":"2123","total_pago":"3891490587.31","pago_identificado":"3867440218.47","top5_pago":"2546815413.06","pct_top5_pago_identificado":"65.85"},{"municipio":"Recife","funcao":"Previdência Social","despesas":"8794","despesas_sem_fornecedor":"1035","fornecedores_distintos":"186","total_pago":"3809389639.90","pago_identificado":"3807341511.88","top5_pago":"3776337250.02","pct_top5_pago_identificado":"99.19"},{"municipio":"Recife","funcao":"ENCARGOS ESPECIAIS","despesas":"7145","despesas_sem_fornecedor":"57","fornecedores_distintos":"39","total_pago":"2071995848.40","pago_identificado":"2071742024.40","top5_pago":"1868731262.93","pct_top5_pago_identificado":"90.20"},{"municipio":"Recife","funcao":"Encargos Especias","despesas":"6401","despesas_sem_fornecedor":"20","fornecedores_distintos":"25","total_pago":"991020805.88","pago_identificado":"990789717.91","top5_pago":"887860227.72","pct_top5_pago_identificado":"89.61"},{"municipio":"Recife","funcao":"Legislativa","despesas":"2881","despesas_sem_fornecedor":"628","fornecedores_distintos":"290","total_pago":"979411787.74","pago_identificado":"977290633.55","top5_pago":"859357422.44","pct_top5_pago_identificado":"87.93"},{"municipio":"Recife","funcao":"Cultura","despesas":"52510","despesas_sem_fornecedor":"8573","fornecedores_distintos":"2147","total_pago":"852240879.15","pago_identificado":"809575449.47","top5_pago":"223938543.34","pct_top5_pago_identificado":"27.66"},{"municipio":"Recife","funcao":"Saneamento","despesas":"5058","despesas_sem_fornecedor":"783","fornecedores_distintos":"231","total_pago":"644447656.98","pago_identificado":"627836336.10","top5_pago":"296103510.48","pct_top5_pago_identificado":"47.16"},{"municipio":"Recife","funcao":"ASSISTÊNCIA SOCIAL","despesas":"13309","despesas_sem_fornecedor":"2480","fornecedores_distintos":"463","total_pago":"450356271.25","pago_identificado":"442221330.41","top5_pago":"228155929.30","pct_top5_pago_identificado":"51.59"},{"municipio":"Recife","funcao":"Comércio e Serviços","despesas":"6602","despesas_sem_fornecedor":"2650","fornecedores_distintos":"539","total_pago":"394886047.35","pago_identificado":"388894685.75","top5_pago":"203674736.82","pct_top5_pago_identificado":"52.37"},{"municipio":"Recife","funcao":"Assistêncial Social","despesas":"12204","despesas_sem_fornecedor":"1579","fornecedores_distintos":"444","total_pago":"348859956.47","pago_identificado":"342030959.67","top5_pago":"188011696.43","pct_top5_pago_identificado":"54.97"},{"municipio":"Recife","funcao":"Direitos de Cidadania","despesas":"4897","despesas_sem_fornecedor":"828","fornecedores_distintos":"444","total_pago":"248251928.42","pago_identificado":"246970623.89","top5_pago":"233091856.13","pct_top5_pago_identificado":"94.38"},{"municipio":"Recife","funcao":"DIREITOS DA CIDADANIA","despesas":"4823","despesas_sem_fornecedor":"1327","fornecedores_distintos":"428","total_pago":"236440569.53","pago_identificado":"234908771.34","top5_pago":"206278759.68","pct_top5_pago_identificado":"87.81"},{"municipio":"Recife","funcao":"Desporto e Lazer","despesas":"12016","despesas_sem_fornecedor":"7377","fornecedores_distintos":"609","total_pago":"210319292.21","pago_identificado":"204558995.50","top5_pago":"117470743.61","pct_top5_pago_identificado":"57.43"},{"municipio":"Recife","funcao":"Essencial à Justica","despesas":"1373","despesas_sem_fornecedor":"87","fornecedores_distintos":"115","total_pago":"171849527.90","pago_identificado":"170486478.42","top5_pago":"162898188.70","pct_top5_pago_identificado":"95.55"},{"municipio":"Recife","funcao":"ESSENCIAL À JUSTIÇA","despesas":"1155","despesas_sem_fornecedor":"115","fornecedores_distintos":"107","total_pago":"121335574.53","pago_identificado":"121238613.36","top5_pago":"113421144.74","pct_top5_pago_identificado":"93.55"},{"municipio":"Recife","funcao":"Gestão Ambiental","despesas":"2828","despesas_sem_fornecedor":"534","fornecedores_distintos":"259","total_pago":"108089808.43","pago_identificado":"106253676.20","top5_pago":"91203300.13","pct_top5_pago_identificado":"85.84"},{"municipio":"Recife","funcao":"Trabalho","despesas":"3619","despesas_sem_fornecedor":"2222","fornecedores_distintos":"213","total_pago":"80082860.69","pago_identificado":"76867444.05","top5_pago":"58733961.50","pct_top5_pago_identificado":"76.41"},{"municipio":"Recife","funcao":"Habitação","despesas":"1079","despesas_sem_fornecedor":"149","fornecedores_distintos":"126","total_pago":"33705383.78","pago_identificado":"33117361.51","top5_pago":"24243230.00","pct_top5_pago_identificado":"73.20"},{"municipio":"Recife","funcao":"Ciência e Tecnologia","despesas":"1059","despesas_sem_fornecedor":"352","fornecedores_distintos":"126","total_pago":"21339001.58","pago_identificado":"21009297.57","top5_pago":"15295686.37","pct_top5_pago_identificado":"72.80"},{"municipio":"Recife","funcao":"Segurança Pública","despesas":"3631","despesas_sem_fornecedor":"2586","fornecedores_distintos":"121","total_pago":"20442708.18","pago_identificado":"18402527.74","top5_pago":"9950837.65","pct_top5_pago_identificado":"54.07"},{"municipio":"Recife","funcao":"Não informada","despesas":"1","despesas_sem_fornecedor":"0","fornecedores_distintos":"1","total_pago":"750000.00","pago_identificado":"750000.00","top5_pago":"750000.00","pct_top5_pago_identificado":"100.00"},{"municipio":"Recife","funcao":"Defesa Nacional","despesas":"15","despesas_sem_fornecedor":"3","fornecedores_distintos":"3","total_pago":"4955.95","pago_identificado":"2455.95","top5_pago":"2455.95","pct_top5_pago_identificado":"100.00"},{"municipio":"Salgueiro","funcao":"Educação","despesas":"10643","despesas_sem_fornecedor":"4512","fornecedores_distintos":"568","total_pago":"458990418.84","pago_identificado":"256525735.69","top5_pago":"173234052.68","pct_top5_pago_identificado":"67.53"},{"municipio":"Salgueiro","funcao":"Saúde","despesas":"12330","despesas_sem_fornecedor":"5811","fornecedores_distintos":"598","total_pago":"281948891.22","pago_identificado":"155616150.48","top5_pago":"85647452.29","pct_top5_pago_identificado":"55.04"},{"municipio":"Salgueiro","funcao":"Previdência Social","despesas":"188","despesas_sem_fornecedor":"27","fornecedores_distintos":"4","total_pago":"142820379.89","pago_identificado":"50044006.32","top5_pago":"50044006.32","pct_top5_pago_identificado":"100.00"},{"municipio":"Salgueiro","funcao":"Urbanismo","despesas":"2141","despesas_sem_fornecedor":"425","fornecedores_distintos":"219","total_pago":"110167745.99","pago_identificado":"102764752.05","top5_pago":"72768158.94","pct_top5_pago_identificado":"70.81"},{"municipio":"Salgueiro","funcao":"Administração","despesas":"6158","despesas_sem_fornecedor":"2000","fornecedores_distintos":"409","total_pago":"72092948.13","pago_identificado":"49522816.06","top5_pago":"28107238.94","pct_top5_pago_identificado":"56.76"},{"municipio":"Salgueiro","funcao":"Legislativa","despesas":"2536","despesas_sem_fornecedor":"961","fornecedores_distintos":"250","total_pago":"43207647.77","pago_identificado":"12820419.82","top5_pago":"6692952.01","pct_top5_pago_identificado":"52.21"},{"municipio":"Salgueiro","funcao":"Assistêncial Social","despesas":"6393","despesas_sem_fornecedor":"3845","fornecedores_distintos":"234","total_pago":"37242443.51","pago_identificado":"23280971.88","top5_pago":"15312522.72","pct_top5_pago_identificado":"65.77"},{"municipio":"Salgueiro","funcao":"Agricultura","despesas":"1637","despesas_sem_fornecedor":"630","fornecedores_distintos":"175","total_pago":"28044680.57","pago_identificado":"20110557.58","top5_pago":"13473333.40","pct_top5_pago_identificado":"67.00"},{"municipio":"Salgueiro","funcao":"Comércio e Serviços","despesas":"1022","despesas_sem_fornecedor":"353","fornecedores_distintos":"320","total_pago":"14546726.76","pago_identificado":"13137884.50","top5_pago":"2994687.39","pct_top5_pago_identificado":"22.79"},{"municipio":"Salgueiro","funcao":"Transporte","despesas":"536","despesas_sem_fornecedor":"245","fornecedores_distintos":"98","total_pago":"11505372.29","pago_identificado":"8962641.02","top5_pago":"7101515.66","pct_top5_pago_identificado":"79.23"},{"municipio":"Salgueiro","funcao":"Encargos Especias","despesas":"319","despesas_sem_fornecedor":"99","fornecedores_distintos":"11","total_pago":"8478728.07","pago_identificado":"7682480.87","top5_pago":"7556920.02","pct_top5_pago_identificado":"98.37"},{"municipio":"Salgueiro","funcao":"Cultura","despesas":"1032","despesas_sem_fornecedor":"296","fornecedores_distintos":"144","total_pago":"7334859.95","pago_identificado":"4827048.46","top5_pago":"2290113.92","pct_top5_pago_identificado":"47.44"},{"municipio":"Salgueiro","funcao":"Desporto e Lazer","despesas":"581","despesas_sem_fornecedor":"175","fornecedores_distintos":"104","total_pago":"6241685.01","pago_identificado":"5283912.41","top5_pago":"3810230.02","pct_top5_pago_identificado":"72.11"},{"municipio":"Salgueiro","funcao":"Trabalho","despesas":"20","despesas_sem_fornecedor":"0","fornecedores_distintos":"2","total_pago":"5549235.17","pago_identificado":"5549235.17","top5_pago":"5549235.17","pct_top5_pago_identificado":"100.00"},{"municipio":"Salgueiro","funcao":"Saneamento","despesas":"102","despesas_sem_fornecedor":"19","fornecedores_distintos":"36","total_pago":"2559671.83","pago_identificado":"1986148.16","top5_pago":"1426720.04","pct_top5_pago_identificado":"71.83"},{"municipio":"Salgueiro","funcao":"Indústria","despesas":"74","despesas_sem_fornecedor":"7","fornecedores_distintos":"22","total_pago":"1265881.81","pago_identificado":"876433.44","top5_pago":"805578.21","pct_top5_pago_identificado":"91.92"},{"municipio":"Salgueiro","funcao":"Direitos de Cidadania","despesas":"159","despesas_sem_fornecedor":"59","fornecedores_distintos":"32","total_pago":"1113283.32","pago_identificado":"362811.61","top5_pago":"341259.45","pct_top5_pago_identificado":"94.06"},{"municipio":"Salgueiro","funcao":"Habitação","despesas":"43","despesas_sem_fornecedor":"12","fornecedores_distintos":"17","total_pago":"1099441.74","pago_identificado":"879726.75","top5_pago":"856219.24","pct_top5_pago_identificado":"97.33"},{"municipio":"Salgueiro","funcao":"Essencial à Justica","despesas":"45","despesas_sem_fornecedor":"42","fornecedores_distintos":"2","total_pago":"817694.18","pago_identificado":"3787.90","top5_pago":"3787.90","pct_top5_pago_identificado":"100.00"},{"municipio":"Salgueiro","funcao":"Gestão Ambiental","despesas":"145","despesas_sem_fornecedor":"51","fornecedores_distintos":"45","total_pago":"708534.84","pago_identificado":"429256.78","top5_pago":"278468.23","pct_top5_pago_identificado":"64.87"},{"municipio":"Salgueiro","funcao":"Ciência e Tecnologia","despesas":"52","despesas_sem_fornecedor":"14","fornecedores_distintos":"20","total_pago":"324172.52","pago_identificado":"238083.11","top5_pago":"202918.25","pct_top5_pago_identificado":"85.23"},{"municipio":"Salgueiro","funcao":"Segurança Pública","despesas":"54","despesas_sem_fornecedor":"0","fornecedores_distintos":"16","total_pago":"53281.97","pago_identificado":"53281.97","top5_pago":"40895.94","pct_top5_pago_identificado":"76.75"},{"municipio":"Serra Talhada","funcao":"Educação","despesas":"30619","despesas_sem_fornecedor":"11039","fornecedores_distintos":"981","total_pago":"628418739.28","pago_identificado":"275140594.89","top5_pago":"112632278.08","pct_top5_pago_identificado":"40.94"},{"municipio":"Serra Talhada","funcao":"Saúde","despesas":"33143","despesas_sem_fornecedor":"8122","fornecedores_distintos":"780","total_pago":"441320782.78","pago_identificado":"263975809.16","top5_pago":"104816290.39","pct_top5_pago_identificado":"39.71"},{"municipio":"Serra Talhada","funcao":"Previdência Social","despesas":"54","despesas_sem_fornecedor":"40","fornecedores_distintos":"2","total_pago":"218818337.24","pago_identificado":"53186.73","top5_pago":"53186.73","pct_top5_pago_identificado":"100.00"},{"municipio":"Serra Talhada","funcao":"Administração","despesas":"19732","despesas_sem_fornecedor":"4738","fornecedores_distintos":"804","total_pago":"177245673.77","pago_identificado":"103082520.61","top5_pago":"37011957.87","pct_top5_pago_identificado":"35.91"},{"municipio":"Serra Talhada","funcao":"Urbanismo","despesas":"5785","despesas_sem_fornecedor":"1694","fornecedores_distintos":"261","total_pago":"118904945.10","pago_identificado":"91247374.27","top5_pago":"49702309.57","pct_top5_pago_identificado":"54.47"},{"municipio":"Serra Talhada","funcao":"Assistêncial Social","despesas":"14244","despesas_sem_fornecedor":"3535","fornecedores_distintos":"483","total_pago":"57141221.83","pago_identificado":"27712582.77","top5_pago":"9350631.02","pct_top5_pago_identificado":"33.74"},{"municipio":"Serra Talhada","funcao":"Legislativa","despesas":"3802","despesas_sem_fornecedor":"1693","fornecedores_distintos":"236","total_pago":"54917440.09","pago_identificado":"17706319.26","top5_pago":"11435604.11","pct_top5_pago_identificado":"64.58"},{"municipio":"Serra Talhada","funcao":"Agricultura","despesas":"5931","despesas_sem_fornecedor":"1707","fornecedores_distintos":"318","total_pago":"48423774.76","pago_identificado":"39019883.76","top5_pago":"18339945.79","pct_top5_pago_identificado":"47.00"},{"municipio":"Serra Talhada","funcao":"Cultura","despesas":"5183","despesas_sem_fornecedor":"1955","fornecedores_distintos":"512","total_pago":"39111606.92","pago_identificado":"31686322.39","top5_pago":"4851605.84","pct_top5_pago_identificado":"15.31"},{"municipio":"Serra Talhada","funcao":"Gestão Ambiental","despesas":"2019","despesas_sem_fornecedor":"1492","fornecedores_distintos":"114","total_pago":"29226458.73","pago_identificado":"25254186.94","top5_pago":"21395853.14","pct_top5_pago_identificado":"84.72"},{"municipio":"Serra Talhada","funcao":"Encargos Especias","despesas":"891","despesas_sem_fornecedor":"406","fornecedores_distintos":"87","total_pago":"28801676.16","pago_identificado":"24554498.47","top5_pago":"20830958.20","pct_top5_pago_identificado":"84.84"},{"municipio":"Serra Talhada","funcao":"Desporto e Lazer","despesas":"3190","despesas_sem_fornecedor":"1728","fornecedores_distintos":"165","total_pago":"27093591.92","pago_identificado":"18373901.39","top5_pago":"11801432.06","pct_top5_pago_identificado":"64.23"},{"municipio":"Serra Talhada","funcao":"Segurança Pública","despesas":"1059","despesas_sem_fornecedor":"183","fornecedores_distintos":"107","total_pago":"19760369.80","pago_identificado":"5802949.91","top5_pago":"4811956.61","pct_top5_pago_identificado":"82.92"},{"municipio":"Serra Talhada","funcao":"Comércio e Serviços","despesas":"2598","despesas_sem_fornecedor":"802","fornecedores_distintos":"251","total_pago":"19337478.95","pago_identificado":"13601537.84","top5_pago":"6620473.74","pct_top5_pago_identificado":"48.67"},{"municipio":"Serra Talhada","funcao":"Energia","despesas":"442","despesas_sem_fornecedor":"105","fornecedores_distintos":"63","total_pago":"18845687.64","pago_identificado":"17970651.58","top5_pago":"16916837.41","pct_top5_pago_identificado":"94.14"},{"municipio":"Serra Talhada","funcao":"Transporte","despesas":"1589","despesas_sem_fornecedor":"239","fornecedores_distintos":"180","total_pago":"9284306.42","pago_identificado":"4844728.08","top5_pago":"3018763.69","pct_top5_pago_identificado":"62.31"},{"municipio":"Serra Talhada","funcao":"Saneamento","despesas":"234","despesas_sem_fornecedor":"153","fornecedores_distintos":"25","total_pago":"2554099.20","pago_identificado":"2227184.71","top5_pago":"2071684.19","pct_top5_pago_identificado":"93.02"},{"municipio":"Serra Talhada","funcao":"Comunicações","despesas":"76","despesas_sem_fornecedor":"6","fornecedores_distintos":"23","total_pago":"575183.13","pago_identificado":"565021.70","top5_pago":"530285.36","pct_top5_pago_identificado":"93.85"},{"municipio":"Serra Talhada","funcao":"Direitos de Cidadania","despesas":"3","despesas_sem_fornecedor":"0","fornecedores_distintos":"1","total_pago":"477.46","pago_identificado":"477.46","top5_pago":"477.46","pct_top5_pago_identificado":"100.00"}]};
+    const analyticCharts = {};
+    const requiredColumns = {
+      q1:['municipio','pct_top5_pago_identificado','pct_top5_empenhado_identificado'],
+      q2:['municipio','modalidade_licitacao','fornecedores_com_contrato','pct_fornecedores_recorrentes'],
+      q3:['municipio','funcao','total_pago','fornecedores_distintos','pct_top5_pago_identificado']
+    };
+    function parseCSVLocal(text) {
+      text = text.replace(/^\uFEFF/,'');
+      let firstLine=text.split(/\r?\n/,1)[0]||'';
+      const delimiter=(firstLine.match(/;/g)||[]).length>(firstLine.match(/,/g)||[]).length?';':',';
+      let rows=[], row=[], field='', quoted=false;
+      for(let i=0;i<text.length;i++) {
+        const ch=text[i];
+        if(ch==='"') {if(quoted&&text[i+1]==='"'){field+='"';i++;}else{quoted=!quoted;}}
+        else if(ch===delimiter&&!quoted){row.push(field);field='';}
+        else if((ch==='\n'||ch==='\r')&&!quoted){
+          if(ch==='\r'&&text[i+1]==='\n')i++;
+          row.push(field);field='';
+          if(row.some(x=>x!==''))rows.push(row);
+          row=[];
+        } else field+=ch;
+      }
+      row.push(field); if(row.some(x=>x!==''))rows.push(row);
+      if(rows.length<2)return [];
+      const headers=rows.shift().map(h=>h.trim().replace(/^"|"$/g,''));
+      return rows.map(cells=>Object.fromEntries(headers.map((h,i)=>[h,(cells[i]??'').trim()])));
+    }
+    function parseNum(x) {
+      if(x===null||x===undefined||x==='')return null;
+      const s=String(x).trim();
+      if(/^-?\d+([.]\d+)?$/.test(s))return Number(s);
+      const n=Number(s.replace(/\./g,'').replace(',','.'));
+      return Number.isFinite(n)?n:null;
+    }
+    function fmtNumber(x,frac=0){const n=parseNum(x);return n===null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:frac,maximumFractionDigits:frac});}
+    function htmlSafe(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    function writeTable(id,cols,rows){
+      const el=document.getElementById(id); if(!el)return;
+      if(!rows.length){el.innerHTML='<p class="text-sm text-slate-500">Sem registros para este recorte no CSV carregado.</p>';return;}
+      const head=cols.map(c=>'<th class="text-left px-3 py-2 whitespace-nowrap">'+htmlSafe(c[1])+'</th>').join('');
+      const body=rows.map(r=>'<tr class="border-t border-slate-100">'+cols.map(c=>'<td class="px-3 py-2 whitespace-nowrap">'+htmlSafe(c[2]?c[2](r[c[0]]):r[c[0]])+'</td>').join('')+'</tr>').join('');
+      el.innerHTML='<table class="text-xs w-full border border-slate-200 rounded-lg overflow-hidden"><thead class="bg-slate-100"> <tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+    }
+    function setAnalysisChart(id,labels,data,seriesLabel,color,max100=false){
+      const el=document.getElementById(id); if(!el||typeof Chart==='undefined')return;
+      if(analyticCharts[id])analyticCharts[id].destroy();
+      const sets=Array.isArray(data)&&Array.isArray(data[0])?
+        data.map((v,i)=>({label:seriesLabel[i],data:v,backgroundColor:color[i],borderRadius:5})):
+        [{label:seriesLabel,data:data,backgroundColor:color,borderRadius:5}];
+      analyticCharts[id]=new Chart(el.getContext('2d'),{
+        type:'bar',data:{labels,datasets:sets},
+        options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+          plugins:{legend:{display:sets.length>1},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+fmtNumber(ctx.parsed.x,1)+(max100?'%':'')}}},
+          scales:{x:{beginAtZero:true,...(max100?{max:100}:{})},y:{ticks:{autoSkip:false,font:{size:11}}}}}
+      });
+    }
+    function loadAnalysisCSV(kind,input){
+      const status=document.getElementById('file-'+kind+'-status');
+      if(!input.files||!input.files[0])return;
+      const reader=new FileReader();
+      reader.onload=()=>{
+        try {
+          const result=parseCSVLocal(reader.result);
+          if(!result.length)throw Error('Arquivo sem linhas de dados.');
+          const missing=requiredColumns[kind].filter(c=>!(c in result[0]));
+          if(missing.length)throw Error('Colunas não encontradas: '+missing.join(', ')+'. Selecione o CSV do bloco correto.');
+          analyticData[kind]=result;
+          status.textContent='✓ '+input.files[0].name+' · '+result.length+' linhas';
+          status.className='block text-xs mt-2 text-emerald-700';
+          renderComparativeAnalysis();
+        } catch(err){analyticData[kind]=[];status.textContent='Erro: '+err.message;status.className='block text-xs mt-2 text-red-700';renderComparativeAnalysis();}
+      };
+      reader.onerror=()=>{status.textContent='Não foi possível ler o arquivo.';};
+      reader.readAsText(input.files[0],'UTF-8');
+    }
+    function renderComparativeAnalysis(){
+      const city=document.getElementById('selected-city')?.value||'Recife';
+      if(analyticData.q1.length){
+        const rows=analyticData.q1;
+        setAnalysisChart('q1-chart',rows.map(r=>r.municipio),[
+          rows.map(r=>parseNum(r.pct_top5_pago_identificado)),
+          rows.map(r=>parseNum(r.pct_top5_empenhado_identificado))
+        ],['Top 5 por valor pago','Top 5 por valor empenhado'],['#2563eb','#0f766e'],true);
+        writeTable('q1-table',[
+          ['municipio','Município'],['quantidade_despesas','Despesas',x=>fmtNumber(x)],
+          ['pct_despesas_sem_fornecedor','% sem fornecedor',x=>fmtNumber(x,2)+'%'],
+          ['pct_top5_pago_identificado','Top 5 pago (% identificado)',x=>fmtNumber(x,2)+'%'],
+          ['pct_top5_empenhado_identificado','Top 5 empenhado (% identificado)',x=>fmtNumber(x,2)+'%'],
+          ['pct_top5_pago_total','Top 5 pago (% total)',x=>fmtNumber(x,2)+'%']
+        ],rows);
+      }
+      if(analyticData.q2.length){
+        const rows=analyticData.q2.filter(r=>r.municipio===city).sort((a,b)=>(parseNum(b.fornecedores_com_contrato)||0)-(parseNum(a.fornecedores_com_contrato)||0));
+        setAnalysisChart('q2-chart',rows.slice(0,12).map(r=>r.modalidade_licitacao),rows.slice(0,12).map(r=>parseNum(r.pct_fornecedores_recorrentes)),'Recorrentes (%)','#0f766e',true);
+        writeTable('q2-table',[
+          ['modalidade_licitacao','Procedimento registrado'],
+          ['fornecedores_com_contrato','Fornecedores c/ contrato',x=>fmtNumber(x)],
+          ['fornecedores_recorrentes','Recorrentes',x=>fmtNumber(x)],
+          ['pct_fornecedores_recorrentes','% recorrentes',x=>fmtNumber(x,2)+'%']
+        ],rows);
+      }
+      if(analyticData.q3.length){
+        const rows=analyticData.q3.filter(r=>r.municipio===city).sort((a,b)=>(parseNum(b.total_pago)||0)-(parseNum(a.total_pago)||0));
+        const top=rows.slice(0,10);
+        setAnalysisChart('q3-count-chart',top.map(r=>r.funcao),top.map(r=>parseNum(r.fornecedores_distintos)),'Favorecidos distintos','#2563eb');
+        setAnalysisChart('q3-pct-chart',top.map(r=>r.funcao),top.map(r=>parseNum(r.pct_top5_pago_identificado)),'Top 5 pago (%)','#b45309',true);
+        writeTable('q3-table',[
+          ['funcao','Função (conforme fonte)'],['despesas','Despesas',x=>fmtNumber(x)],
+          ['despesas_sem_fornecedor','Sem fornecedor',x=>fmtNumber(x)],
+          ['fornecedores_distintos','Favorecidos distintos',x=>fmtNumber(x)],
+          ['total_pago','Valor pago total (R$)',x=>fmtNumber(x,2)],
+          ['pago_identificado','Pago identificado (R$)',x=>fmtNumber(x,2)],
+          ['pct_top5_pago_identificado','Concentração top 5 (%)',x=>fmtNumber(x,2)+'%']
+        ],rows.slice(0,20));
+      }
+    }
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('overview');
+      renderTimeline();
+      initChart('logarithmic');
+      initYearChart();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

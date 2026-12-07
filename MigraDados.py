@@ -1,3 +1,11 @@
+"""PROTÓTIPO HISTÓRICO de migração SQL Server -> PostgreSQL.
+NÃO é o ETL executado na carga municipal XML/CSV 2018–2024.
+Possui divergências de IDs, chaves e nomes da fonte e pode falhar ou duplicar dados.
+Execução DESABILITADA por padrão. Não executar no banco populado.
+"""
+import os
+if os.environ.get("FBD_MIGRACAO_LEGADA_HABILITADA") != "SIM":
+    raise SystemExit("Protótipo legado desabilitado. Veja docs/ETL_E_PROVENIENCIA.md.")
 import pandas as pd
 from sqlalchemy import create_engine, text
 
@@ -12,7 +20,9 @@ SQL_SERVER_CONN = (
 )
 
 # PostgreSQL (Ajuste 'sua_senha' e o nome do banco criado no Passo 1)
-POSTGRES_CONN = "postgresql+psycopg2://postgres:160726@localhost:5432/tce_estruturado"
+POSTGRES_CONN = os.environ.get("FBD_POSTGRES_URL")
+if not POSTGRES_CONN:
+    raise SystemExit("Defina FBD_POSTGRES_URL no ambiente; não inclua senha no código.")
 
 engine_sql = create_engine(SQL_SERVER_CONN)
 engine_pg = create_engine(POSTGRES_CONN)

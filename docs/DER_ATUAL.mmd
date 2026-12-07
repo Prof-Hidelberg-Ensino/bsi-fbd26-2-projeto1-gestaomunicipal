@@ -1,0 +1,66 @@
+erDiagram
+    MUNICIPIO ||--o{ UNIDADE_GESTORA : "possui"
+    UNIDADE_GESTORA ||--o{ LICITACAO : "realiza"
+    UNIDADE_GESTORA ||--o{ CONTRATO : "firma"
+    UNIDADE_GESTORA ||--o{ DESPESA : "registra"
+    FORNECEDOR ||--o{ CONTRATO : "contratado"
+    FORNECEDOR o|--o{ DESPESA : "identificado em"
+    LICITACAO o|--o{ CONTRATO : "originou"
+    CONTRATO o|--o{ DESPESA : "associado a (sem dados)"
+
+    MUNICIPIO {
+        int id_municipio PK
+        varchar nome
+        int codigo_ibge
+        int codigo_tce
+    }
+
+    UNIDADE_GESTORA {
+        int id_unidade_gestora PK
+        varchar nome
+        int id_municipio FK
+    }
+
+    FORNECEDOR {
+        int id_fornecedor PK
+        varchar cnpj_cpf
+        varchar nome_razao_social
+    }
+
+    LICITACAO {
+        int id_licitacao PK
+        varchar codigo_processo
+        varchar modalidade
+        int ano
+        varchar situacao
+        int id_unidade_gestora FK
+    }
+
+    CONTRATO {
+        int id_contrato PK
+        varchar numero_contrato
+        date data_assinatura
+        numeric valor_contrato
+        int id_unidade_gestora FK
+        int id_fornecedor FK
+        int id_licitacao FK
+    }
+
+    DESPESA {
+        bigint id_despesa PK
+        date data_empenho
+        varchar numero_empenho
+        int ano_referencia
+        numeric valor_empenhado
+        numeric valor_pago
+        varchar funcao
+        varchar subfuncao
+        numeric valor_liquido
+        int id_unidade_gestora FK
+        int id_fornecedor FK
+        int id_contrato FK
+        varchar id_empenho_origem
+    }
+
+%% Nota: cardinalidade opcional indicada quando o campo FK aceita NULL.
+%% DESPESA.id_contrato tem 100% de NULL na base importada.

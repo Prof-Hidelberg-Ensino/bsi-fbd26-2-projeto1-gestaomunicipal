@@ -1,0 +1,16 @@
+# Não subir dumps, cópias locais e credenciais
+.env
+.env.*
+!.env.example
+*.bak
+*_backup.sql
+*.backup
+*.dump
+*.sql.gz
+*.xml
+*municipais_20*.csv
+fornecedores_*.csv
+*.pyc
+__pycache__/
+.vscode/
+.DS_Store

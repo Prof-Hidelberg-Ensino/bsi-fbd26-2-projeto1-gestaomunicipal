@@ -1,3 +1,9 @@
+"""PROTÓTIPO HISTÓRICO: API de despesas ESTADUAIS, NÃO carga municipal final.
+Mantido somente para documentar a exploração inicial da fonte.
+Não execute para reconstruir o banco gestao_publica_municipal.
+Requer FBD_PG_PASSWORD definida no ambiente; jamais comite credenciais.
+"""
+import os
 # A API limita requisições muito amplas, o que nos obriga a extrair os dados
 # de forma "quebrada", dividindo em anos por exemplo. Esse é o exemplo de código
 # para extração da entidade de Despesas Estaduais, podendo haver adaptações para
@@ -6,18 +12,21 @@
 import requests
 import pandas as pd
 from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 
 # 1. Configurações de Conexão com o PostgreSQL
 # Altere essas variáveis com os dados do seu banco de dados
 DB_USER = 'postgres'
-DB_PASS = '160726'
+DB_PASS = os.environ.get("FBD_PG_PASSWORD")
+if not DB_PASS:
+    raise SystemExit("Defina FBD_PG_PASSWORD no ambiente para usar este protótipo.")
 DB_HOST = 'localhost'  # Ou o IP/URL de onde o banco está hospedado
 DB_PORT = '5432'  # Porta padrão do PostgreSQL
 DB_NAME = 'FBD'
 NOME_DA_TABELA = 'dados_tce_pe'
 
 # 2. Cria a "Engine" do SQLAlchemy (O motor de conexão)
-string_conexao = f'postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}'
+string_conexao = URL.create("postgresql+psycopg2", username=DB_USER, password=DB_PASS, host=DB_HOST, port=int(DB_PORT), database=DB_NAME)
 engine = create_engine(string_conexao)
 
 # Defina o ano inicial e final para a extração
