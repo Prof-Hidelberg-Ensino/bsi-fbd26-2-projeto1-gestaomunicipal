@@ -41,18 +41,22 @@ DESPESA(id_despesa BIGINT IDENTITY PK, data_empenho, numero_empenho,
 
 ## 3. Avaliação de normalização (1FN, 2FN, 3FN)
 
-| Tabela | Grau que a equipe pode sustentar na avaliação preliminar | Pendência para afirmar 3FN |
-|---|---|---|
-| `municipio` | 1FN e 2FN estruturais | Conferir dependências entre código IBGE, TCE e nome |
-| `unidade_gestora` | 1FN e 2FN estruturais | Conferir identidade de unidade em exercícios diferentes |
-| `fornecedor` | 1FN e 2FN estruturais | Verificar identificação única apesar de documentos mascarados |
-| `licitacao` | 1FN e 2FN estruturais | Confirmar chaves candidatas para processo/ano/unidade |
-| `contrato` | 1FN e 2FN estruturais | Conferir todas as dependências e identidades de contrato |
-| `despesa` | 1FN e 2FN estruturais | Estudar funções/subfunções textuais e demais classificações |
+A avaliação considerou o **esquema real das seis tabelas** (36 colunas, seis PKs de atributo único e oito FKs). A 1FN foi examinada pela escalaridade das colunas; a 2FN, pela ausência de dependência parcial em relação às PKs simples declaradas; e a 3FN, pela necessidade de verificar todas as dependências funcionais e chaves candidatas — não apenas PKs e FKs.
 
-**3FN não foi comprovada integralmente**. Essa conclusão é deliberadamente conservadora: a avaliação das chaves candidatas, códigos e regras de negócio ainda não foi concluída, portanto não afirmamos a transformação integral do banco. O pedido do professor envolve avaliar e informar o grau, e os pontos de melhoria estão no documento [`docs/NORMALIZACAO_E_RECOMENDACOES.md`](docs/NORMALIZACAO_E_RECOMENDACOES.md).
+| Tabela | 1FN | 2FN | Condição para comprovar a 3FN | Grau sustentado |
+|---|---|---|---|---|
+| `municipio` | Compatível | Compatível pela PK simples | Validar `codigo_ibge`, `codigo_tce` e eventuais chaves candidatas | **2FN estrutural, provisória** |
+| `unidade_gestora` | Compatível | Compatível pela PK simples | Validar identidade e unicidade da UG por município/período | **2FN estrutural, provisória** |
+| `fornecedor` | Compatível | Compatível pela PK simples | Validar documentos mascarados e chaves alternativas de credor | **2FN estrutural, provisória** |
+| `licitacao` | Compatível | Compatível pela PK simples | Validar chave de processo por código/ano/unidade gestora | **2FN estrutural, provisória** |
+| `contrato` | Compatível | Compatível pela PK simples | Verificar a possível redundância da UG do contrato em relação à licitação vinculada e outras dependências | **2FN estrutural, provisória** |
+| `despesa` | Compatível | Compatível pela PK simples | Validar classificações `funcao`/`subfuncao`, ano e identificador de empenho | **2FN estrutural, provisória** |
 
-Programa, ação e elemento da despesa **não estão nos 36 campos importados**. Para incluí-los com rigor seriam necessários seus códigos/definições oficiais e nova revisão da carga, das FKs e do DER; **não foram inventadas tabelas vazias**.
+**Conclusão:** a avaliação documental das três formas normais foi concluída **para cada tabela**. O grau **máximo sustentado pelas evidências atuais é 2FN em caráter estrutural e preliminar**, sem afirmar que qualquer tabela viole a 3FN. Não foi possível **certificar integralmente a 3FN** sem verificar regras de negócio, chaves candidatas e dependências funcionais adicionais. O fato de existirem descrições textuais repetidas, por exemplo, **não basta para demonstrar uma violação da 3FN**.
+
+No caso de `contrato`, a eventual dependência da unidade gestora de uma licitação vinculada depende das regras de negócio e da consistência dos dados. Na tabela `despesa`, a função/subfunção possui variantes de grafia e faltam códigos oficiais; não se pode supor que toda subfunção determina uma única função. Programa, ação e elemento de despesa **não constam dos 36 campos importados**; sua inclusão exigiria validação da fonte e evolução controlada do ETL, FKs e DER.
+
+O exame detalhado **tabela por tabela**, as recomendações do professor e as consultas SQL opcionais para auditoria estão em [`docs/NORMALIZACAO_E_RECOMENDACOES.md`](docs/NORMALIZACAO_E_RECOMENDACOES.md). **Nenhuma tabela ou linha do banco foi modificada para produzir esta avaliação.**
 
 ## 4. SQL de criação das seis tabelas
 
@@ -144,7 +148,7 @@ A concentração foi calculada entre **favorecidos identificados**, que podem in
 - **Nome do dump:** `gestao_publica_municipal_backup.sql`.
 - **Formato:** SQL Plain do pgAdmin; tamanho visto no Explorador: 969.009 KB (~946 MiB).
 - **Local no ambiente de origem:** `C:\Users\diogo\Downloads\ProjetoFBD\gestao_publica_municipal_backup.sql` (caminho da máquina que exportou, não válido nos demais PCs).
-- **Local de compartilhamento:** Drive da equipe com acesso **restrito**. **Inserir aqui o link real/permissões do Drive antes da entrega final**; não foi fornecido link verificável ao montar esta versão.
+- **Local de compartilhamento:** [Google Drive da equipe — `gestao_publica_municipal_backup.sql`](https://drive.google.com/file/d/1uC1rMaApDHzGCniX93yB22OYMNyTRz7b/view?usp=sharing). O acesso efetivo depende das permissões do Drive, que devem ser verificadas pela equipe; evitar divulgação pública do dump sem revisão de privacidade.
 - **Guia:** [`docs/GUIA_RESTAURACAO_BACKUP.md`](docs/GUIA_RESTAURACAO_BACKUP.md). **Restauração integral ainda não testada independentemente.**
 
 O dump não está no GitHub devido ao limite de tamanho para commits comuns e à possível presença de dados pessoais. Verificar com o professor se link restrito é aceito como localização do dump.
@@ -153,5 +157,5 @@ O dump não está no GitHub devido ao limite de tamanho para commits comuns e à
 
 - Dashboard consolidado: [`dashboard/index.html`](dashboard/index.html).
 - Views em [`sql/04_views_OPCIONAIS_nao_implementadas.sql`](sql/04_views_OPCIONAIS_nao_implementadas.sql) são **somente propostas**, não implementadas.
-- Senhas em scripts antigos foram substituídas por variáveis de ambiente **neste pacote**; a equipe ainda precisa trocar/revogar as antigas, revisar o histórico de commits e atualizar o GitHub antes de torná-lo público.
+- Os scripts históricos foram ajustados para não conter senhas em texto simples nesta versão. A equipe informou que as credenciais expostas foram trocadas; **o histórico do GitHub ainda precisa ser revisado antes de o professor torná-lo público**.
 - Conferir autorias/nomes da equipe antes de publicar; documentos históricos têm listas divergentes.
