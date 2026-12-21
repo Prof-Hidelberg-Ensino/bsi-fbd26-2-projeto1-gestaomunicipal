@@ -1,4 +1,4 @@
-"""PROTÓTIPO HISTÓRICO: API de despesas ESTADUAIS, NÃO carga municipal final.
+"""[ALTERADO 2026-12 reorganização: movido para scripts/] PROTÓTIPO HISTÓRICO: API de despesas ESTADUAIS, NÃO carga municipal final.
 Mantido somente para documentar a exploração inicial da fonte.
 Não execute para reconstruir o banco gestao_publica_municipal.
 Requer FBD_PG_PASSWORD definida no ambiente; jamais comite credenciais.

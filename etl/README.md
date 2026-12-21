@@ -16,4 +16,4 @@ Estes scripts foram preservados como **código de processamento local** da etapa
 
 **Limites de reprodução:** a extração completa requer XMLs oficiais, arquivos-base de UGs/municípios, ordenação adequada das etapas, armazenamento disponível, e importação manual em PostgreSQL. Há diferentes versões de scripts, e alguns contêm instruções que remetem aos caminhos de origem do projeto local. Os CSVs reconciliados e o dump são as evidências principais da carga concluída; **a execução do pipeline desde XML bruto não foi refeita nesta revisão**.
 
-Nenhuma credencial de banco deve ficar em arquivos versionados. Os scripts históricos que estavam na raiz (`ExtrairDados.py` e `MigraDados.py`) são protótipos antigos, com senhas removidas na versão de atualização.
+Nenhuma credencial de banco deve ficar em arquivos versionados. Os scripts históricos que estavam na raiz (agora em scripts/: `scripts/ExtrairDados.py` e `scripts/MigraDados.py`) <!-- [ALTERADO 2026-12 reorganização: caminho] --> são protótipos antigos, com senhas removidas na versão de atualização.

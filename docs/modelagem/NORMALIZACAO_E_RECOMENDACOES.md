@@ -90,4 +90,4 @@ GROUP BY codigo_ibge
 HAVING COUNT(*) > 1;
 ```
 
-**Fontes internas:** [`DICIONARIO_DE_DADOS.md`](DICIONARIO_DE_DADOS.md), [`../sql/01_estrutura_REFERENCIA_banco_vazio.sql`](../sql/01_estrutura_REFERENCIA_banco_vazio.sql), [`../sql/03_verificacao_banco.sql`](../sql/03_verificacao_banco.sql). O DDL do repositório é uma reconstrução de referência; o dump é a fonte para restauração fiel do banco.
+**Fontes internas:** [`DICIONARIO_DE_DADOS.md`](DICIONARIO_DE_DADOS.md), [`../../sql/01_estrutura_REFERENCIA_banco_vazio.sql`](../../sql/01_estrutura_REFERENCIA_banco_vazio.sql), [`../../sql/03_verificacao_banco.sql`](../../sql/03_verificacao_banco.sql). O DDL do repositório é uma reconstrução de referência; o dump é a fonte para restauração fiel do banco.

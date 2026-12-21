@@ -2,7 +2,7 @@
 
 ## Achado do ZIP original
 
-O código publicado continha **senhas em texto simples** nos dois scripts Python `ExtrairDados.py` e `MigraDados.py`. As versões incluídas neste pacote eliminam os valores fixos e leem credenciais de variáveis de ambiente. **Esses scripts são protótipos históricos e não foram validados como ETL reproduzível do banco atual.**
+O código publicado continha **senhas em texto simples** nos dois scripts Python `ExtrairDados.py` e `MigraDados.py` (hoje em `scripts/`). As versões incluídas neste pacote eliminam os valores fixos e leem credenciais de variáveis de ambiente. **Esses scripts são protótipos históricos e não foram validados como ETL reproduzível do banco atual.**
 
 ## Ações obrigatórias que dependem da equipe
 

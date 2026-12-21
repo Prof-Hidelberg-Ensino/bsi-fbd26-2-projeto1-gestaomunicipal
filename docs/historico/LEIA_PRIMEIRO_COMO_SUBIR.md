@@ -1,3 +1,4 @@
+<!-- [ALTERADO 2026-12 reorganização: arquivo movido para docs/historico/; instruções referem-se à estrutura ANTIGA (raiz plana) -->
 # COMO APLICAR O PACOTE NO GITHUB — SEM APAGAR O HISTÓRICO DO PROJETO
 
 ## O que está pronto

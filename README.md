@@ -1,88 +1,152 @@
+<!-- Revisar campos [PENDÊNCIA] antes de publicar. Base: README público anterior e modelo docente. -->
+<div align="center">
+
 # Análise da Gestão Pública Municipal — TCE-PE
 
-**UFRPE · UAST · Sistemas de Informação · Fundamentos de Banco de Dados · 2026.2**  
-Projeto acadêmico: análise da concentração dos gastos públicos municipais e sua relação com favorecidos e contratações públicas.
+**Gastos municipais, concentração de pagamentos e recorrência de fornecedores.**
 
-## Em uma frase
+![Projeto](https://img.shields.io/badge/Projeto-Acadêmico-2563eb?style=flat-square)
+![Semestre](https://img.shields.io/badge/Semestre-2026.2-64748b?style=flat-square)
+![Status](https://img.shields.io/badge/Status-A_validar-orange?style=flat-square)
 
-Organizamos informações municipais do TCE-PE em seis tabelas PostgreSQL e usamos consultas SQL para comparar a concentração dos pagamentos identificados, a recorrência de contratados por procedimento e a diversidade dos credores por função orçamentária.
+**Fundamentos de Bancos de Dados — FBD · Equipe 01**  
+Bacharelado em Sistemas de Informação — UFRPE/UAST  
+Professor: [Prof. Hidelberg O. Albuquerque](https://github.com/Prof-Hidelberg-Ensino)
 
-## Fonte e recorte
+[Visão geral](#visão-geral) • [Resultados](#resultados) • [Materiais](#materiais) • [Documentação](#documentação-e-apresentações) • [Execução](#como-executar) • [Equipe](#equipe) • [Licenciamento](#licença-e-distribuição)
+</div>
 
-- Fonte: arquivos **XML TomeConta do TCE-PE**, convertidos e reconciliados em Python/CSV, posteriormente importados no PostgreSQL.
-- Despesas: **2018–2024**; base ampla de 185 municípios de Pernambuco.
-- Comparação ilustrativa: **Caruaru, Petrolina, Recife, Salgueiro e Serra Talhada** (seleção exploratória; não representa amostragem estatística de Pernambuco).
-- Licitações e contratos no banco também incluem registros de 2025, excluídos das análises que usam o período 2018–2024.
+---
 
-## Banco importado
+## Visão geral
 
-| Tabela | Registros conferidos |
-|---|---:|
-| `municipio` | 185 |
-| `unidade_gestora` | 1.496 |
-| `fornecedor` | 97.374 |
-| `licitacao` | 173.440 |
-| `contrato` | 162.362 |
-| `despesa` | **8.854.384** |
+Gastos municipais, concentração de pagamentos e recorrência de fornecedores. Projeto acadêmico com dados públicos, voltado à organização relacional e à exploração de informações do domínio.
 
-O modelo contém seis PKs e oito FKs. O DER e o dicionário atualizados estão em [`docs/`](docs/).
+### Objetivos
 
-![DER vigente](docs/DER_ATUAL.png)
+- Investigar a concentração de pagamentos identificados, a recorrência de contratados e a diversidade de favorecidos por função orçamentária.
+- Documentar o modelo de dados e os procedimentos de tratamento.
+- Disponibilizar os resultados e materiais acadêmicos para consulta, respeitando as condições de uso dos dados.
 
-## Questões que o banco permite investigar
+## Resultados
 
-1. Que proporção dos valores pagos e empenhados, **entre os favorecidos identificados**, se concentra nos cinco maiores em cada município?
-2. Como varia a recorrência dos fornecedores contratados entre **procedimentos de contratação registrados** (diferenciando modalidades licitatórias e dispensa/inexigibilidade)?
-3. Como variam diversidade de favorecidos e concentração de pagamentos identificados entre **funções orçamentárias**, como Saúde e Educação?
+Indicadores documentados pela equipe no README anterior (não auditados independentemente).
 
-### Resultados descritivos (2018–2024, cinco municípios)
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="200"><h3>🗃️</h3><h2>8.854.384</h2>Despesas</td>
+    <td align="center" width="200"><h3>📋</h3><h2>185</h2>Municípios</td>
+    <td align="center" width="200"><h3>📊</h3><h2>6</h2>Tabelas</td>
+  </tr>
+</table>
+</div>
 
-- Concentração dos cinco maiores **por valor pago com identificação**: Petrolina **57,94%**; Serra Talhada **27,97%**. Esse indicador **não representa automaticamente a concentração entre empresas comerciais**.
-- Em Pregão Eletrônico, a recorrência de fornecedores entre processos distintos variou; Serra Talhada registrou **41,37%** e Petrolina **22,60%** nos resultados exportados. Associação descritiva, sem inferência de irregularidade.
-- Em Saúde e Educação, Caruaru apresentou as maiores contagens brutas de favorecidos distintos do grupo de municípios. Maior número de favorecidos não prova melhor gestão.
+> [!NOTE]
+> Este projeto foi desenvolvido para fins acadêmicos e possui caráter experimental.
 
-**Dashboard:** [`dashboard/index.html`](dashboard/index.html) — HTML estático, com resultados agregados incorporados dos CSVs; a versão completa usa recursos externos de apresentação e requer internet. Não é conectado em tempo real ao PostgreSQL.
+## Materiais
 
-**Consultas e resultados:** [`sql/02_consultas_3_perguntas_2018_2024.sql`](sql/02_consultas_3_perguntas_2018_2024.sql) e [`resultados/`](resultados/). Interpretação e verificações: [`docs/RELATORIO_DAS_3_PERGUNTAS.md`](docs/RELATORIO_DAS_3_PERGUNTAS.md), [`docs/VALIDACAO_DOS_RESULTADOS.md`](docs/VALIDACAO_DOS_RESULTADOS.md).
+### Fontes de dados
 
-## Modelagem e entrega técnica
+| Fonte / responsável | Cobertura | Acesso | Condições |
+|---|---|---|---|
+| TCE-PE / TomeConta | Despesas 2018–2024; 185 municípios; comparação exploratória de cinco cidades. | [Portal oficial](https://www.tcepe.tc.br/) | [PENDÊNCIA: condições específicas e data de extração] |
 
-- [Entregável 2ª VA consolidado](Entregavel_01_2aVA_Gestao_Publica_Municipal_final.md): alterações de DER, modelo relacional, avaliação da normalização, DDL demonstrativo, carga e localização do dump.
-- [Dicionário de dados real](docs/DICIONARIO_DE_DADOS.md) — 36 colunas das seis tabelas.
-- [Normalização e recomendações do professor](docs/NORMALIZACAO_E_RECOMENDACOES.md): 1FN/2FN analisadas; 3FN **não comprovada integralmente**. Programa, ação e elemento de despesa ainda não foram modelados.
-- [Extração e proveniência](docs/ETL_E_PROVENIENCIA.md) e [scripts locais do ETL](etl/README.md) — exigem XMLs e o layout de pastas do projeto original.
-- [DDL de referência](sql/01_estrutura_REFERENCIA_banco_vazio.sql) — **não executar no banco já populado**; para restauração fiel, usar o dump original.
-- [Validação no PostgreSQL](sql/03_verificacao_banco.sql).
-- [Views opcionais](sql/04_views_OPCIONAIS_nao_implementadas.sql) — propostas, **não executadas**.
+> [!IMPORTANT]
+> Os dados utilizados estão sujeitos às condições de uso e distribuição estabelecidas pelas fontes originais.
 
-## Limitações essenciais
+### Ferramentas
 
-- **4.215.227 despesas (47,6%)** não possuem fornecedor/favorecido identificado. Os percentuais por favorecido usam denominador identificado; informe também a cobertura monetária.
-- O cadastro denominado `fornecedor` inclui folha de pagamento, fundos e órgãos públicos. Por isso o estudo descreve **favorecidos/credores identificados**, e não exclusivamente empresas.
-- **Todas as 8.854.384 despesas** estão sem vínculo direto com contrato. Não é possível atribuir pagamentos a modalidades licitatórias pelo campo `id_contrato` nem verificar se o favorecido pago coincide com o contratual.
-- **2.004 contratos** não têm licitação vinculada.
-- `valor_liquido` não foi validado como sinônimo contábil de `valor_liquidado`; `data_assinatura` pode conter início de vigência para parte da carga.
-- Os resultados foram conferidos **internamente** nos CSVs; não foi feita auditoria independente completa de cada XML.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-336791?style=flat-square)
+![HTML](https://img.shields.io/badge/HTML-E34F26?style=flat-square&logo=html5&logoColor=white)
 
-## Backup e reprodução
+## Documentação e apresentações
 
-- Dump criado: **`gestao_publica_municipal_backup.sql`** (formato Plain, aproximadamente 946 MiB). O arquivo está **fora do GitHub** por tamanho e possível presença de identificadores pessoais.
-- **Local do dump:** cópia local do responsável pela base e armazenamento restrito no Drive da equipe. **A equipe deve acrescentar a localização/link privado correto antes da entrega final**; não inserir link público sem revisão de privacidade.
-- [Guia de restauração](docs/GUIA_RESTAURACAO_BACKUP.md). Uma restauração completa e independente **ainda não foi confirmada**.
-- O pacote contém SQLs e scripts de preparação de CSVs, porém **não inclui os XMLs, todos os pré-requisitos de carga nem uma restauração executada**; a reconstituição mais direta da base ocorre via dump.
+| Material | Acesso |
+|---|---|
+| DER | [Acessar](docs/modelagem/DER_ATUAL.png) |
+| Dicionário | [Acessar](docs/modelagem/DICIONARIO_DE_DADOS.md) |
+| Relatório analítico | [Acessar](docs/entregas/RELATORIO_DAS_3_PERGUNTAS.md) |
+| Validação | [Acessar](docs/entregas/VALIDACAO_DOS_RESULTADOS.md) |
+| Dashboard | [Acessar](dashboard/index.html) |
+| Entregável | [Acessar](docs/entregas/Entregavel_01_2aVA_Gestao_Publica_Municipal_final.md) |
+| Restauração | [Acessar](docs/GUIA_RESTAURACAO_BACKUP.md) |
+| Segurança | [Acessar](docs/SEGURANCA_ANTES_DE_PUBLICAR.md) |
+| ETL | [Acessar](etl/README.md) |
+| Outros slides / vídeo da etapa 2 (se não listado acima) | [PENDÊNCIA: conferir com a equipe] |
 
-## Segurança, ética e repositório
+## Estrutura do repositório
 
-Os arquivos `ExtrairDados.py` e `MigraDados.py` são protótipos históricos e não representam a carga municipal final. As senhas em texto simples foram removidas das versões atuais.
+<!-- Estrutura observada ou declarada no README anterior; confirmar itens pendentes. -->
 
-Antes de tornar o repositório público, é necessário substituir as credenciais antigas e revisar o histórico de commits. Consulte o [guia de segurança](docs/SEGURANCA_ANTES_DE_PUBLICAR.md).
+```text
+.
+├── data/             # amostra da pré-análise (CSV)
+├── dashboard/        # index.html (HTML estático)
+├── docs/
+│   ├── entregas/     # entregáveis (1ª e 2ª VA), relatório das 3 perguntas e validação
+│   ├── modelagem/    # DER_ATUAL, dicionário de dados vigente e normalização
+│   ├── apresentacoes/# links de apresentação/vídeo
+│   ├── historico/    # README original, PDFs, DERs e dicionários antigos (historico/modelagem)
+│   └── *.md          # guias técnicos: ETL e proveniência, restauração, segurança
+├── etl/              # scripts locais de extração/preparo
+├── resultados/       # CSVs agregados das 3 perguntas
+├── scripts/          # protótipos históricos (ExtrairDados.py, MigraDados.py)
+├── sql/
+├── LICENSE.md
+├── MUDANCAS_REORGANIZACAO.md
+└── README.md
+```
 
-### Equipe
+## Como executar
 
-- Mateus Gustavo
-- Emilly
-- João Carlos
-- Jhonnata
-- Wellington
+```bash
+git clone https://github.com/Prof-Hidelberg-Ensino/bsi-fbd26-2-projeto1-gestaomunicipal.git
+cd bsi-fbd26-2-projeto1-gestaomunicipal
+```
 
-**Professor:** Hidelberg O. Albuquerque.
+
+Abra dashboard/index.html no navegador (recursos externos podem exigir internet). Para restaurar o PostgreSQL, siga o guia de restauração; dump restrito, fora do GitHub.
+
+> [!TIP]
+> Consulte os materiais técnicos para detalhes de carga e configuração. Não utilize credenciais reais em arquivos versionados.
+
+## Limitações e desafios
+
+47,6% das despesas não têm favorecido identificado; não há vínculo direto despesa–contrato. A 3FN e a restauração independente não foram integralmente comprovadas.
+
+## Equipe
+
+<!-- Avatares opcionais: confirmar concordância; preencher perfis e nomes sem inventar. -->
+<table>
+  <tr>
+    <td align="center" width="180"><strong>Mateus Gustavo</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+    <td align="center" width="180"><strong>Emilly</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+    <td align="center" width="180"><strong>João Carlos</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+  </tr>
+  <tr>
+    <td align="center" width="180"><strong>Jhonnata</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+    <td align="center" width="180"><strong>Wellington</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+  </tr>
+</table>
+
+## Licença e distribuição
+
+[![Licença](https://img.shields.io/badge/Licença-CC_BY--NC_4.0-lightgrey?style=flat-square&logo=creativecommons)](https://creativecommons.org/licenses/by-nc/4.0/deed.pt-br)
+
+Todos os itens deste repositório — código-fonte, scripts, dados tratados, resultados, documentação e demais artefatos — são licenciados sob **Creative Commons Atribuição-NãoComercial 4.0 Internacional (CC BY-NC 4.0)**, com atribuição de autoria. Texto completo em [LICENSE.md](LICENSE.md).
+
+> [!IMPORTANT]
+> Dados e materiais de terceiros permanecem sujeitos às condições de suas respectivas fontes.
+
+## Como citar
+
+Mateus Gustavo; Emilly; João Carlos; Jhonnata; Wellington. **Análise da Gestão Pública Municipal — TCE-PE**. Projeto acadêmico de Fundamentos de Bancos de Dados, sob orientação do Prof. Hidelberg O. Albuquerque. UFRPE/UAST, 2026. [PENDÊNCIA: conferir nomes completos].
+
+---
+<div align="center">
+<sub>Projeto acadêmico desenvolvido no âmbito das atividades de ensino.</sub>
+</div>

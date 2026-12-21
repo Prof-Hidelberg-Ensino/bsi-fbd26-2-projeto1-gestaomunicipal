@@ -1,4 +1,4 @@
-"""PROTÓTIPO HISTÓRICO de migração SQL Server -> PostgreSQL.
+"""[ALTERADO 2026-12 reorganização: movido para scripts/] PROTÓTIPO HISTÓRICO de migração SQL Server -> PostgreSQL.
 NÃO é o ETL executado na carga municipal XML/CSV 2018–2024.
 Possui divergências de IDs, chaves e nomes da fonte e pode falhar ou duplicar dados.
 Execução DESABILITADA por padrão. Não executar no banco populado.

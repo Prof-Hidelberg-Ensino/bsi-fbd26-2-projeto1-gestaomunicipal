@@ -1,3 +1,4 @@
+<!-- [ALTERADO 2026-12 reorganização: movido da raiz para docs/entregas/; links relativos ajustados (../ e ../../); referências a scripts/ atualizadas] -->
 # Análise da Gestão Pública Municipal — 2ª VA, Entregável 01 (revisado)
 
 **Disciplina:** Fundamentos de Banco de Dados · UFRPE/UAST · 2026.2  
@@ -8,7 +9,7 @@
 
 ## 1. Mudanças no DER e escolhas de modelagem
 
-Seis tabelas mantidas (`municipio`, `unidade_gestora`, `fornecedor`, `licitacao`, `contrato`, `despesa`), oito FKs. DER atual: [`docs/DER_ATUAL.png`](docs/DER_ATUAL.png); dicionário de dados atualizado: [`docs/DICIONARIO_DE_DADOS.md`](docs/DICIONARIO_DE_DADOS.md).
+Seis tabelas mantidas (`municipio`, `unidade_gestora`, `fornecedor`, `licitacao`, `contrato`, `despesa`), oito FKs. DER atual: [`docs/modelagem/DER_ATUAL.png`](../modelagem/DER_ATUAL.png); dicionário de dados atualizado: [`docs/modelagem/DICIONARIO_DE_DADOS.md`](../modelagem/DICIONARIO_DE_DADOS.md).
 
 **Diferenças perante a versão inicial:**
 
@@ -37,7 +38,7 @@ DESPESA(id_despesa BIGINT IDENTITY PK, data_empenho, numero_empenho,
         id_contrato FK -> CONTRATO [opcional], id_empenho_origem)
 ```
 
-**Dicionário real com tipo e nulidade de todas as 36 colunas:** [`docs/DICIONARIO_DE_DADOS.md`](docs/DICIONARIO_DE_DADOS.md). A precisão/escala exata das colunas `NUMERIC` deve ser confirmada com a consulta em [`sql/03_verificacao_banco.sql`](sql/03_verificacao_banco.sql), porque o CSV de estrutura exportado não continha `numeric_precision` e `numeric_scale`.
+**Dicionário real com tipo e nulidade de todas as 36 colunas:** [`docs/modelagem/DICIONARIO_DE_DADOS.md`](../modelagem/DICIONARIO_DE_DADOS.md). A precisão/escala exata das colunas `NUMERIC` deve ser confirmada com a consulta em [`sql/03_verificacao_banco.sql`](../../sql/03_verificacao_banco.sql), porque o CSV de estrutura exportado não continha `numeric_precision` e `numeric_scale`.
 
 ## 3. Avaliação de normalização (1FN, 2FN, 3FN)
 
@@ -56,7 +57,7 @@ A avaliação considerou o **esquema real das seis tabelas** (36 colunas, seis P
 
 No caso de `contrato`, a eventual dependência da unidade gestora de uma licitação vinculada depende das regras de negócio e da consistência dos dados. Na tabela `despesa`, a função/subfunção possui variantes de grafia e faltam códigos oficiais; não se pode supor que toda subfunção determina uma única função. Programa, ação e elemento de despesa **não constam dos 36 campos importados**; sua inclusão exigiria validação da fonte e evolução controlada do ETL, FKs e DER.
 
-O exame detalhado **tabela por tabela**, as recomendações do professor e as consultas SQL opcionais para auditoria estão em [`docs/NORMALIZACAO_E_RECOMENDACOES.md`](docs/NORMALIZACAO_E_RECOMENDACOES.md). **Nenhuma tabela ou linha do banco foi modificada para produzir esta avaliação.**
+O exame detalhado **tabela por tabela**, as recomendações do professor e as consultas SQL opcionais para auditoria estão em [`docs/modelagem/NORMALIZACAO_E_RECOMENDACOES.md`](../modelagem/NORMALIZACAO_E_RECOMENDACOES.md). **Nenhuma tabela ou linha do banco foi modificada para produzir esta avaliação.**
 
 ## 4. SQL de criação das seis tabelas
 
@@ -118,11 +119,11 @@ CREATE TABLE public.despesa (
 );
 ```
 
-O mesmo código de referência está em [`sql/01_estrutura_REFERENCIA_banco_vazio.sql`](sql/01_estrutura_REFERENCIA_banco_vazio.sql).
+O mesmo código de referência está em [`sql/01_estrutura_REFERENCIA_banco_vazio.sql`](../../sql/01_estrutura_REFERENCIA_banco_vazio.sql).
 
 ## 5. Aquisição, transformação e carga
 
-Foi realizada uma carga de **XMLs oficiais TomeConta → parsing e reconciliação em Python/CSV → importação no pgAdmin/PostgreSQL**. `ExtrairDados.py` (API de despesas estaduais) e `MigraDados.py` (protótipo SQL Server) pertencem ao histórico e **não correspondem integralmente ao processo utilizado na carga municipal final**. A origem, o recorte e o tratamento constam em [`docs/ETL_E_PROVENIENCIA.md`](docs/ETL_E_PROVENIENCIA.md) e parte dos scripts locais está preservada em [`etl/`](etl/README.md), sem os XMLs pesados.
+Foi realizada uma carga de **XMLs oficiais TomeConta → parsing e reconciliação em Python/CSV → importação no pgAdmin/PostgreSQL**. `scripts/ExtrairDados.py` (API de despesas estaduais) e `scripts/MigraDados.py` (protótipo SQL Server) pertencem ao histórico e **não correspondem integralmente ao processo utilizado na carga municipal final**. A origem, o recorte e o tratamento constam em [`docs/ETL_E_PROVENIENCIA.md`](../ETL_E_PROVENIENCIA.md) e parte dos scripts locais está preservada em [`etl/`](../../etl/README.md), sem os XMLs pesados.
 
 | Tabela | Contagem verificada |
 |---|---:|
@@ -139,7 +140,7 @@ Foi realizada uma carga de **XMLs oficiais TomeConta → parsing e reconciliaç�
 
 ## 6. Consultas e resultados das perguntas
 
-A comparação exploratória foi feita para Recife, Caruaru, Petrolina, Salgueiro e Serra Talhada (2018–2024), sem excluir as demais cidades da base. As três análises estão em [`sql/02_consultas_3_perguntas_2018_2024.sql`](sql/02_consultas_3_perguntas_2018_2024.sql); os resultados exportados estão em [`resultados/`](resultados/). A interpretação e as limitações estão em [`docs/RELATORIO_DAS_3_PERGUNTAS.md`](docs/RELATORIO_DAS_3_PERGUNTAS.md).
+A comparação exploratória foi feita para Recife, Caruaru, Petrolina, Salgueiro e Serra Talhada (2018–2024), sem excluir as demais cidades da base. As três análises estão em [`sql/02_consultas_3_perguntas_2018_2024.sql`](../../sql/02_consultas_3_perguntas_2018_2024.sql); os resultados exportados estão em [`resultados/`](../../resultados/). A interpretação e as limitações estão em [`docs/entregas/RELATORIO_DAS_3_PERGUNTAS.md`](RELATORIO_DAS_3_PERGUNTAS.md).
 
 A concentração foi calculada entre **favorecidos identificados**, que podem incluir folha de pagamento e entidades públicas, e não somente empresas comerciais; a recorrência separa modalidades licitatórias e contratações diretas; a diversidade foi apresentada por funções orçamentárias. Não inferir irregularidade ou favorecimento ilícito a partir desses indicadores.
 
@@ -149,13 +150,13 @@ A concentração foi calculada entre **favorecidos identificados**, que podem in
 - **Formato:** SQL Plain do pgAdmin; tamanho visto no Explorador: 969.009 KB (~946 MiB).
 - **Local no ambiente de origem:** `C:\Users\diogo\Downloads\ProjetoFBD\gestao_publica_municipal_backup.sql` (caminho da máquina que exportou, não válido nos demais PCs).
 - **Local de compartilhamento:** [Google Drive da equipe — `gestao_publica_municipal_backup.sql`](https://drive.google.com/file/d/1uC1rMaApDHzGCniX93yB22OYMNyTRz7b/view?usp=sharing). O acesso efetivo depende das permissões do Drive, que devem ser verificadas pela equipe; evitar divulgação pública do dump sem revisão de privacidade.
-- **Guia:** [`docs/GUIA_RESTAURACAO_BACKUP.md`](docs/GUIA_RESTAURACAO_BACKUP.md). **Restauração integral ainda não testada independentemente.**
+- **Guia:** [`docs/GUIA_RESTAURACAO_BACKUP.md`](../GUIA_RESTAURACAO_BACKUP.md). **Restauração integral ainda não testada independentemente.**
 
 O dump não está no GitHub devido ao limite de tamanho para commits comuns e à possível presença de dados pessoais. Verificar com o professor se link restrito é aceito como localização do dump.
 
 ## 8. Arquivos e próximos ajustes
 
-- Dashboard consolidado: [`dashboard/index.html`](dashboard/index.html).
-- Views em [`sql/04_views_OPCIONAIS_nao_implementadas.sql`](sql/04_views_OPCIONAIS_nao_implementadas.sql) são **somente propostas**, não implementadas.
+- Dashboard consolidado: [`dashboard/index.html`](../../dashboard/index.html).
+- Views em [`sql/04_views_OPCIONAIS_nao_implementadas.sql`](../../sql/04_views_OPCIONAIS_nao_implementadas.sql) são **somente propostas**, não implementadas.
 - Os scripts históricos foram ajustados para não conter senhas em texto simples nesta versão. A equipe informou que as credenciais expostas foram trocadas; **o histórico do GitHub ainda precisa ser revisado antes de o professor torná-lo público**.
 - Conferir autorias/nomes da equipe antes de publicar; documentos históricos têm listas divergentes.
