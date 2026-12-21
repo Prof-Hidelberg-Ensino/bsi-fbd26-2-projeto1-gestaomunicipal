@@ -1,4 +1,3 @@
-<!-- Revisar campos [PENDÊNCIA] antes de publicar. Base: README público anterior e modelo docente. -->
 <div align="center">
 
 # Análise da Gestão Pública Municipal — TCE-PE
@@ -7,7 +6,6 @@
 
 ![Projeto](https://img.shields.io/badge/Projeto-Acadêmico-2563eb?style=flat-square)
 ![Semestre](https://img.shields.io/badge/Semestre-2026.2-64748b?style=flat-square)
-![Status](https://img.shields.io/badge/Status-A_validar-orange?style=flat-square)
 
 **Fundamentos de Bancos de Dados — FBD · Equipe 01**  
 Bacharelado em Sistemas de Informação — UFRPE/UAST  
@@ -51,7 +49,7 @@ Indicadores documentados pela equipe no README anterior (não auditados independ
 
 | Fonte / responsável | Cobertura | Acesso | Condições |
 |---|---|---|---|
-| TCE-PE / TomeConta | Despesas 2018–2024; 185 municípios; comparação exploratória de cinco cidades. | [Portal oficial](https://www.tcepe.tc.br/) | [PENDÊNCIA: condições específicas e data de extração] |
+| TCE-PE / TomeConta | Despesas 2018–2024; 185 municípios; comparação exploratória de cinco cidades. | [Portal oficial](https://www.tcepe.tc.br/) | NI |
 
 > [!IMPORTANT]
 > Os dados utilizados estão sujeitos às condições de uso e distribuição estabelecidas pelas fontes originais.
@@ -76,11 +74,9 @@ Indicadores documentados pela equipe no README anterior (não auditados independ
 | Restauração | [Acessar](docs/GUIA_RESTAURACAO_BACKUP.md) |
 | Segurança | [Acessar](docs/SEGURANCA_ANTES_DE_PUBLICAR.md) |
 | ETL | [Acessar](etl/README.md) |
-| Outros slides / vídeo da etapa 2 (se não listado acima) | [PENDÊNCIA: conferir com a equipe] |
 
 ## Estrutura do repositório
 
-<!-- Estrutura observada ou declarada no README anterior; confirmar itens pendentes. -->
 
 ```text
 .
@@ -120,16 +116,15 @@ Abra dashboard/index.html no navegador (recursos externos podem exigir internet)
 
 ## Equipe
 
-<!-- Avatares opcionais: confirmar concordância; preencher perfis e nomes sem inventar. -->
 <table>
   <tr>
-    <td align="center" width="180"><strong>Mateus Gustavo</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
-    <td align="center" width="180"><strong>Emilly</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
-    <td align="center" width="180"><strong>João Carlos</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+    <td align="center" width="180"><a href="https://github.com/MateusDev007"><img src="https://github.com/MateusDev007.png?size=120" width="90" alt="Foto de Mateus Santos"></a><br><strong>Mateus Santos</strong><br><a href="https://github.com/MateusDev007">GitHub</a> · <a href="https://www.linkedin.com/in/mateus-gustavo-sousa/">LinkedIn</a></td>
+    <td align="center" width="180"><a href="https://github.com/EmillyMSa"><img src="https://github.com/EmillyMSa.png?size=120" width="90" alt="Foto de Emilly Mikaelly"></a><br><strong>Emilly Mikaelly</strong><br><a href="https://github.com/EmillyMSa">GitHub</a> · <a href="https://www.linkedin.com/in/emilly-mikaelly-9b184a301/">LinkedIn</a></td>
+    <td align="center" width="180"><a href="https://github.com/joaocarloscardoso-cmd"><img src="https://github.com/joaocarloscardoso-cmd.png?size=120" width="90" alt="Foto de João Carlos"></a><br><strong>João Carlos</strong><br><a href="https://github.com/joaocarloscardoso-cmd">GitHub</a> · <a href="https://www.linkedin.com/in/jo%C3%A3o-carloscbf/">LinkedIn</a></td>
   </tr>
   <tr>
-    <td align="center" width="180"><strong>Jhonnata</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
-    <td align="center" width="180"><strong>Wellington</strong><br><sub>[PENDÊNCIA: contribuição]</sub><br>[PENDÊNCIA: GitHub] · [PENDÊNCIA: LinkedIn]</td>
+    <td align="center" width="180"><a href="https://github.com/J-Diogos"><img src="https://github.com/J-Diogos.png?size=120" width="90" alt="Foto de Jhonnata Silva"></a><br><strong>Jhonnata Silva</strong><br><a href="https://github.com/J-Diogos">GitHub</a> · <a href="https://www.linkedin.com/in/jhonnata-silva-859a12364/">LinkedIn</a></td>
+    <td align="center" width="180"><a href="https://github.com/wellus1"><img src="https://github.com/wellus1.png?size=120" width="90" alt="Foto de Wellington Silva"></a><br><strong>Wellington Silva</strong><br><a href="https://github.com/wellus1">GitHub</a> · <a href="https://www.linkedin.com/in/wellington-silva-bab580354/">LinkedIn</a></td>
   </tr>
 </table>
 
@@ -144,7 +139,7 @@ Todos os itens deste repositório — código-fonte, scripts, dados tratados, re
 
 ## Como citar
 
-Mateus Gustavo; Emilly; João Carlos; Jhonnata; Wellington. **Análise da Gestão Pública Municipal — TCE-PE**. Projeto acadêmico de Fundamentos de Bancos de Dados, sob orientação do Prof. Hidelberg O. Albuquerque. UFRPE/UAST, 2026. [PENDÊNCIA: conferir nomes completos].
+Mateus Santos; Emilly Mikaelly; João Carlos; Jhonnata Silva; Wellington Silva. **Análise da Gestão Pública Municipal — TCE-PE**. Projeto acadêmico de Fundamentos de Bancos de Dados, sob orientação do Prof. Hidelberg O. Albuquerque. UFRPE/UAST, 2026.
 
 ---
 <div align="center">
